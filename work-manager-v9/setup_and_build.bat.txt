@@ -1,0 +1,84 @@
+@echo off
+chcp 65001 >nul
+setlocal
+
+rem ============================================================
+rem  업무관리 프로그램 - 최초 설치 + exe 빌드 (더블클릭 전용)
+rem
+rem  실제 빌드는 같은 폴더의 build.py 가 담당한다.
+rem  배치에서 PyInstaller를 직접 부르면, 빌드가 끝난 것처럼 보이는데
+rem  dist 폴더에 exe가 없는 상황을 구분할 수 없어서 파이썬 쪽으로 옮겼다.
+rem ============================================================
+
+echo ============================================
+echo  업무관리 프로그램 - 최초 설치 + 빌드
+echo ============================================
+echo.
+
+rem --- 네트워크 폴더에서는 cd /d 가 실패해서 엉뚱한 곳에 빌드된다 ---
+set "SCRIPT_DIR=%~dp0"
+if "%SCRIPT_DIR:~0,2%"=="\\" goto :err_unc
+
+cd /d "%~dp0"
+
+if not exist "%~dp0build.py" goto :err_nobuild
+
+rem --- 실제로 동작하는 파이썬 찾기 ---
+rem  where python 은 Microsoft Store의 빈 껍데기 python.exe 까지 찾아내기 때문에
+rem  "찾았다"고 나와도 실제로는 아무 것도 실행되지 않는 경우가 있다.
+rem  그래서 간단한 코드를 실제로 실행해 보고, 성공한 것만 사용한다.
+set "PY="
+py -3 -c "import sys" >nul 2>nul && set "PY=py -3"
+if not defined PY (
+    python -c "import sys" >nul 2>nul && set "PY=python"
+)
+if not defined PY goto :err_nopython
+
+set "PYTHONUTF8=1"
+set "PYTHONIOENCODING=utf-8"
+set "WM_BUILD_FROM_BAT=1"
+
+%PY% "%~dp0build.py" --setup
+set "RC=%ERRORLEVEL%"
+
+echo.
+if not "%RC%"=="0" goto :failed
+pause
+exit /b 0
+
+:failed
+echo 빌드에 실패했습니다. 위쪽 내용과 build_log.txt 를 확인해 주세요.
+echo 해결이 어려우면 build_log.txt 파일을 보내주세요.
+pause
+exit /b %RC%
+
+:err_unc
+echo [오류] 네트워크 폴더에서는 빌드할 수 없습니다.
+echo        현재 위치: %SCRIPT_DIR%
+echo.
+echo 이 폴더를 C:\work\v9 처럼 내 PC 안의 폴더로 복사한 뒤 다시 실행해 주세요.
+echo.
+pause
+exit /b 1
+
+:err_nobuild
+echo [오류] build.py 파일이 없습니다.
+echo        zip을 풀 때 파일이 빠졌거나 폴더 구조가 흐트러진 경우입니다.
+echo        main.py, build.py, requirements.txt, web 폴더가 모두
+echo        같은 위치에 있어야 합니다. zip을 다시 풀어주세요.
+echo.
+pause
+exit /b 1
+
+:err_nopython
+echo [오류] 실행 가능한 파이썬을 찾지 못했습니다.
+echo.
+echo  1. 파이썬이 설치되어 있지 않거나
+echo  2. 설치할 때 "Add Python to PATH"를 체크하지 않았거나
+echo  3. Microsoft Store의 빈 껍데기 python 만 등록된 경우입니다.
+echo.
+echo https://www.python.org/downloads/ 에서 파이썬을 내려받아
+echo 설치 첫 화면의 "Add Python to PATH"를 반드시 체크하고 설치해 주세요.
+echo.
+pause
+exit /b 1

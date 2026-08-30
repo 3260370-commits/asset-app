@@ -1,0 +1,2509 @@
+<title>오늘 업무 대시보드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Karla:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#F7F4F1;
+    --surface:#FFFFFF;
+    --surface-alt:#FFF7F5;
+    --text:#222222;
+    --text-secondary:#6A6A6A;
+    --text-tertiary:#A7A29D;
+    --border:#ECE6E1;
+    --border-strong:#DED6D0;
+    --accent:#FF385C;
+    --accent-hover:#E31C5F;
+    --accent-soft:#FFE4E9;
+    --status-progress:#2D6CDF;
+    --status-progress-soft:#E7EFFC;
+    --status-done:#00A699;
+    --status-done-soft:#DFF5F3;
+    --status-hold:#E8871E;
+    --status-hold-soft:#FDEEDD;
+    --priority-high:#E1483D;
+    --priority-mid:#F0B429;
+    --priority-low:#9B9B9B;
+    --shadow:0 2px 8px rgba(34,34,34,.06), 0 1px 2px rgba(34,34,34,.04);
+    --shadow-hover:0 10px 28px rgba(34,34,34,.12);
+    --radius-card:16px;
+    --radius-sm:10px;
+    --radius-pill:999px;
+    --font-display:'Poppins','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    --font-body:'Karla','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);}
+  button{font-family:inherit;}
+  input,select{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .shell{max-width:1360px; margin:0 auto; padding:28px 32px 80px;}
+
+  /* ---------- app nav / tabs ---------- */
+  .app-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; flex-wrap:wrap; margin-bottom:22px;
+  }
+  .app-nav-brand{
+    font-family:var(--font-display); font-weight:700; font-size:16px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .tab-switch{
+    display:flex; gap:3px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-pill); padding:4px; box-shadow:var(--shadow);
+  }
+  .tab-btn{
+    border:none; background:transparent; padding:9px 18px; border-radius:var(--radius-pill);
+    font-weight:600; font-size:13.5px; color:var(--text-secondary); cursor:pointer;
+    transition:background .15s ease, color .15s ease; white-space:nowrap;
+  }
+  .tab-btn:hover{background:var(--surface-alt);}
+  .tab-btn.active{background:var(--accent); color:#fff;}
+  .tab-panel[hidden]{display:none;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:flex-start;
+    gap:20px; flex-wrap:wrap; margin-bottom:24px;
+  }
+  .topbar-titles h1{
+    font-family:var(--font-display); font-weight:700; font-size:26px; margin:0 0 2px;
+    letter-spacing:-.01em; text-wrap:balance;
+  }
+  .topbar-titles p{margin:0; color:var(--text-secondary); font-size:13.5px;}
+
+  .date-nav{
+    display:flex; align-items:center; gap:2px; flex-shrink:0;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-pill); padding:5px; box-shadow:var(--shadow);
+  }
+  .date-nav button{
+    border:none; background:transparent; cursor:pointer;
+    width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-secondary); font-size:15px;
+    transition:background .15s ease, color .15s ease;
+  }
+  .date-nav button:hover{background:var(--surface-alt); color:var(--accent);}
+  .date-nav .date-label{
+    font-family:var(--font-display); font-weight:600; font-size:14.5px;
+    padding:0 14px; min-width:172px; text-align:center; white-space:nowrap;
+  }
+  .date-nav .today-btn{
+    border-radius:var(--radius-pill); width:auto; padding:0 14px;
+    font-size:13px; font-weight:600; color:var(--accent);
+    white-space:nowrap; flex-shrink:0;
+  }
+  .date-nav .today-btn:hover{background:var(--accent-soft);}
+
+  /* ---------- stat cards ---------- */
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card);
+    padding:18px 20px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:14px;
+  }
+  .stat-chip{
+    width:42px; height:42px; border-radius:12px; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px;
+  }
+  .stat-card .value{
+    font-family:var(--font-display); font-weight:700; font-size:24px;
+    font-variant-numeric:tabular-nums; line-height:1.1;
+  }
+  .stat-card .label{
+    color:var(--text-secondary); font-size:12.5px; margin-top:2px;
+    text-transform:uppercase; letter-spacing:.04em; font-weight:600;
+  }
+
+  /* ---------- main grid ---------- */
+  .main-grid{display:grid; grid-template-columns:1fr 368px; gap:20px; align-items:start;}
+  @media (max-width:980px){ .main-grid{grid-template-columns:1fr;} .stat-grid{grid-template-columns:repeat(2,1fr);} }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card);
+    box-shadow:var(--shadow); padding:20px 22px;
+  }
+  .card + .card{margin-top:18px;}
+  .card-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px;}
+  .card-head h2{font-family:var(--font-display); font-size:16px; font-weight:600; margin:0;}
+  .card-head .hint{font-size:12px; color:var(--text-tertiary);}
+
+  /* ---------- quick add / filter rows ---------- */
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .filter-row{flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px;}
+  .filter-row .field{flex-shrink:0;}
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{font-size:12px; color:var(--text-secondary); font-weight:600;}
+  .field input, .field select{
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:9px 11px; font-size:13.5px; background:#fff; color:var(--text);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none;
+  }
+  .field.grow{flex:1 1 220px;}
+  .field.w90{width:90px;}
+  .field.w120{width:120px;}
+  .field.w150{width:150px;}
+  .qa-actions{display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;}
+  .check-inline{
+    display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--text-secondary);
+    margin:2px 0 10px; cursor:pointer; user-select:none;
+  }
+  .check-inline input{width:15px; height:15px; accent-color:var(--accent); cursor:pointer;}
+
+  .field-with-btn{display:flex; gap:6px;}
+  .field-with-btn input{flex:1; min-width:0;}
+  .cal-pick-btn{
+    flex:none; width:36px; border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    background:#fff; cursor:pointer; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .cal-pick-btn:hover{background:var(--surface-alt); border-color:var(--accent);}
+
+  .combo-wrap{position:relative;}
+  .combo-dropdown{
+    position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:40;
+    background:#fff; border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    box-shadow:var(--shadow-hover); max-height:190px; overflow-y:auto; padding:4px;
+    display:none;
+  }
+  .combo-dropdown.open{display:block;}
+  .combo-option{
+    display:block; width:100%; text-align:left; border:none; background:transparent;
+    padding:7px 9px; border-radius:6px; font-size:13px; cursor:pointer; color:var(--text);
+  }
+  .combo-option:hover{background:var(--accent-soft); color:var(--accent);}
+  .combo-empty{padding:7px 9px; font-size:12.5px; color:var(--text-tertiary);}
+
+  .btn{
+    border-radius:var(--radius-pill); border:1px solid var(--border-strong);
+    background:#fff; color:var(--text); font-weight:600; font-size:13px;
+    padding:9px 16px; cursor:pointer; transition:transform .1s ease, box-shadow .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{box-shadow:var(--shadow-hover); transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn-primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .btn-primary:hover{background:var(--accent-hover); border-color:var(--accent-hover);}
+  .btn-ghost{background:transparent; border-color:transparent; color:var(--text-secondary);}
+  .btn-ghost:hover{background:var(--surface-alt); box-shadow:none; transform:none;}
+  .btn-sm{padding:7px 13px; font-size:12.5px;}
+
+  .btn-tone-done{border-color:var(--status-done); color:var(--status-done);}
+  .btn-tone-done:hover{background:var(--status-done-soft);}
+  .btn-tone-hold{border-color:var(--status-hold); color:var(--status-hold);}
+  .btn-tone-hold:hover{background:var(--status-hold-soft);}
+  .btn-tone-progress{border-color:var(--status-progress); color:var(--status-progress);}
+  .btn-tone-progress:hover{background:var(--status-progress-soft);}
+  .btn-tone-danger{color:#B23A48;}
+  .btn-tone-danger:hover{background:#FBE9EA; border-color:#E1A9AF;}
+  .btn-tone-accent{border-color:var(--accent); color:var(--accent);}
+  .btn-tone-accent:hover{background:var(--accent-soft);}
+  .btn[disabled]{opacity:.4; cursor:not-allowed; box-shadow:none; transform:none;}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 14px;}
+  .toolbar .sep{width:1px; background:var(--border); margin:2px 4px;}
+
+  /* ---------- task list ---------- */
+  .task-list-head{
+    display:flex; align-items:center; gap:8px; padding:8px 2px 6px; flex-wrap:wrap;
+    border-bottom:1px solid var(--border); margin-bottom:4px;
+  }
+  .task-list-head .hint{font-size:12px; color:var(--text-tertiary); flex-shrink:0;}
+  .task-list-head select{
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:6px 9px; font-size:12.5px; background:#fff; color:var(--text);
+  }
+  .task-list-head .sort-dir-btn{
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    background:#fff; width:30px; height:30px; cursor:pointer; font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .task-list-head .sort-dir-btn:hover{background:var(--surface-alt); border-color:var(--accent);}
+  .task-group-header{
+    font-size:12px; font-weight:700; color:var(--text-secondary); letter-spacing:.02em;
+    padding:10px 6px 5px; text-transform:none;
+  }
+  .task-group-header:first-child{padding-top:2px;}
+  .task-list{display:flex; flex-direction:column;}
+  .task-row{
+    display:grid;
+    grid-template-columns:22px 22px 56px 1fr auto auto 30px;
+    align-items:center; gap:14px;
+    padding:13px 6px; border-bottom:1px solid var(--border);
+    border-radius:10px;
+    transition:background .12s ease, box-shadow .12s ease;
+  }
+  .task-row:last-child{border-bottom:none;}
+  .task-row:hover{background:var(--surface-alt);}
+  .task-row input[type="checkbox"]{
+    width:17px; height:17px; accent-color:var(--accent); cursor:pointer;
+  }
+  .task-clickable{cursor:pointer;}
+  .edit-btn{
+    width:28px; height:28px; border-radius:8px; border:none; background:transparent;
+    color:var(--text-tertiary); font-size:13px; cursor:pointer; opacity:.45;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .12s ease, background .12s ease, color .12s ease;
+  }
+  .task-row:hover .edit-btn{opacity:1;}
+  .edit-btn:hover{background:#fff; color:var(--accent); box-shadow:var(--shadow);}
+  .move-btns{display:flex; flex-direction:column; gap:1px; flex-shrink:0;}
+  .move-btn{
+    width:20px; height:14px; border-radius:4px; border:none; background:transparent;
+    color:var(--text-tertiary); font-size:9px; line-height:1; cursor:pointer; opacity:.45;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .12s ease, background .12s ease, color .12s ease;
+  }
+  .task-row:hover .move-btn{opacity:1;}
+  .move-btn:hover:not(:disabled){background:#fff; color:var(--accent); box-shadow:var(--shadow);}
+  .move-btn:disabled{visibility:hidden; cursor:default;}
+  .task-time{font-variant-numeric:tabular-nums; color:var(--text-tertiary); font-size:12.5px;}
+  .task-main{min-width:0;}
+  .task-tags{display:flex; gap:6px; align-items:center; margin-bottom:3px; flex-wrap:wrap;}
+  .task-content{
+    font-size:14.5px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .task-content.is-done{color:var(--text-tertiary); text-decoration:line-through;}
+  .task-due{font-size:12px; color:var(--text-tertiary); white-space:nowrap;}
+  .task-due.overdue{color:var(--accent); font-weight:600;}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:5px; border-radius:var(--radius-pill);
+    padding:3px 10px; font-size:11.5px; font-weight:700; white-space:nowrap;
+  }
+  .pill-project{background:#F1EDE9; color:var(--text-secondary);}
+  .pill-category{background:var(--accent-soft); color:var(--accent);}
+  .pill-dot{width:7px; height:7px; border-radius:50%; flex:none;}
+  .pill-status-진행중{background:var(--status-progress-soft); color:var(--status-progress);}
+  .pill-status-완료{background:var(--status-done-soft); color:var(--status-done);}
+  .pill-status-보류{background:var(--status-hold-soft); color:var(--status-hold);}
+  .priority-dot-상{background:var(--priority-high);}
+  .priority-dot-중{background:var(--priority-mid);}
+  .priority-dot-하{background:var(--priority-low);}
+
+  .empty-state{
+    text-align:center; padding:46px 10px; color:var(--text-tertiary);
+  }
+  .empty-state .glyph{font-size:30px; margin-bottom:8px;}
+  .empty-state p{margin:0; font-size:13.5px;}
+
+  /* ---------- calendar ---------- */
+  .cal-nav{display:flex; align-items:center; gap:8px;}
+  .cal-nav button{
+    border:none; background:var(--surface-alt); width:26px; height:26px; border-radius:50%;
+    cursor:pointer; color:var(--text-secondary); font-size:12px;
+  }
+  .cal-nav button:hover{color:var(--accent);}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .cal-wd{text-align:center; font-size:11px; color:var(--text-tertiary); font-weight:700; padding-bottom:6px;}
+  .cal-cell{
+    position:relative; aspect-ratio:1/.92; border-radius:11px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:13px; color:var(--text); border:1px solid transparent;
+    transition:background .12s ease;
+  }
+  .cal-cell.empty{cursor:default;}
+  .cal-cell:not(.empty):hover{background:var(--surface-alt);}
+  .cal-cell.weekend{color:var(--status-progress);}
+  .cal-cell.holiday{color:var(--accent);}
+  .cal-cell.leave{color:var(--status-done); font-weight:700;}
+  .cal-cell.is-today{border-color:var(--border-strong); font-weight:700;}
+  .cal-cell.is-selected{background:var(--accent); color:#fff;}
+  .cal-cell.is-selected.weekend, .cal-cell.is-selected.holiday, .cal-cell.is-selected.leave{color:#fff;}
+  .cal-badges{position:absolute; bottom:4px; display:flex; gap:3px;}
+  .cal-count{
+    font-size:9px; font-weight:700; background:rgba(34,34,34,.08); color:inherit;
+    border-radius:999px; padding:0 4px; min-width:12px; text-align:center; line-height:1.4;
+  }
+  .cal-cell.is-selected .cal-count{background:rgba(255,255,255,.28);}
+  .cal-star{font-size:8px;}
+  .cal-legend{display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; font-size:11.5px; color:var(--text-secondary);}
+  .cal-legend span{display:inline-flex; align-items:center; gap:5px;}
+  .legend-dot{width:8px; height:8px; border-radius:50%;}
+
+  .cal-tooltip{
+    position:fixed; background:#222; color:#fff; font-size:11.5px; padding:6px 10px;
+    border-radius:8px; pointer-events:none; z-index:80; opacity:0; transition:opacity .1s ease;
+    white-space:nowrap;
+  }
+  .cal-tooltip.show{opacity:1;}
+
+  /* ---------- project stats ---------- */
+  .pstat-row{margin-bottom:14px;}
+  .pstat-row:last-child{margin-bottom:0;}
+  .pstat-top{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;}
+  .pstat-top .name{font-weight:600;}
+  .pstat-top .frac{color:var(--text-tertiary); font-variant-numeric:tabular-nums;}
+  .pstat-track{height:8px; border-radius:999px; background:var(--surface-alt); overflow:hidden;}
+  .pstat-fill{height:100%; border-radius:999px; background:var(--accent);}
+  .pstat-project-select{
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:6px 9px; font-size:12.5px; font-weight:600; background:#fff; color:var(--text);
+    max-width:130px;
+  }
+  .pstat-empty{color:var(--text-tertiary); font-size:12.5px; padding:6px 0;}
+
+  /* ---------- due / schedule lists ---------- */
+  .mini-list{display:flex; flex-direction:column; gap:2px;}
+  .mini-item{
+    display:flex; align-items:center; gap:10px; padding:9px 4px;
+    border-bottom:1px solid var(--border); font-size:13px; border-radius:8px;
+  }
+  .mini-item:last-child{border-bottom:none;}
+  .mini-item .ico{
+    width:26px; height:26px; border-radius:8px; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:12px;
+  }
+  .mini-item .body{min-width:0; flex:1;}
+  .mini-item .title{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .mini-item .meta{font-size:11.5px; color:var(--text-tertiary);}
+
+  .mini-item.editable{cursor:pointer; transition:background .12s ease;}
+  .mini-item.editable:hover{background:var(--surface-alt);}
+  .mini-item.is-editing{background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent);}
+  .mini-item .mini-del{
+    flex:none; width:24px; height:24px; border-radius:7px; border:none; background:transparent;
+    color:var(--text-tertiary); font-size:16px; line-height:1; cursor:pointer; opacity:.45;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .12s ease, background .12s ease, color .12s ease;
+  }
+  .mini-item:hover .mini-del, .mini-item.is-editing .mini-del{opacity:1;}
+  .mini-del:hover{background:#FBE9EA; color:#B23A48;}
+
+  .sched-add-row{display:flex; gap:8px; margin-top:12px;}
+  .sched-add-row input{
+    flex:1; border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:9px 11px; font-size:13px; background:#fff; color:var(--text); min-width:0;
+  }
+  .sched-add-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none;}
+
+  /* ---------- context menu ---------- */
+  .ctx-menu{
+    position:fixed; z-index:100; background:#fff; border:1px solid var(--border);
+    border-radius:12px; box-shadow:var(--shadow-hover); padding:6px; min-width:168px;
+    display:none;
+  }
+  .ctx-menu.show{display:block;}
+  .ctx-menu button{
+    display:block; width:100%; text-align:left; border:none; background:none;
+    padding:9px 12px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--text);
+  }
+  .ctx-menu button:hover{background:var(--surface-alt);}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(34,24,20,.38); z-index:90;
+    display:none; align-items:center; justify-content:center;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fff; border-radius:20px; padding:22px; width:328px;
+    box-shadow:var(--shadow-hover);
+  }
+  .modal h3{font-family:var(--font-display); font-size:16px; margin:0 0 4px;}
+  .modal p{font-size:12.5px; color:var(--text-secondary); margin:0 0 14px;}
+  .pick-cal-label{font-family:var(--font-display); font-weight:600; font-size:14px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}
+
+  /* ---------- 전체 조회/관리: table ---------- */
+  .table-wrap{overflow-x:auto;}
+  .mg-table{width:100%; min-width:860px; border-collapse:collapse; font-size:13px; table-layout:fixed;}
+  .mg-table col.col-check{width:34px;}
+  .mg-table col.col-date{width:98px;}
+  .mg-table col.col-time{width:64px;}
+  .mg-table col.col-project{width:110px;}
+  .mg-table col.col-category{width:100px;}
+  .mg-table col.col-content{width:auto;}
+  .mg-table col.col-priority{width:80px;}
+  .mg-table col.col-due{width:90px;}
+  .mg-table col.col-status{width:80px;}
+  .mg-table th{
+    text-align:left; padding:13px 14px; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--text-secondary); border-bottom:1px solid var(--border); cursor:pointer; white-space:nowrap;
+    user-select:none; font-weight:700; transition:color .12s ease;
+  }
+  .mg-table th:hover{color:var(--accent);}
+  .mg-table th.sorted{color:var(--accent);}
+  .mg-table td{padding:11px 14px; border-bottom:1px solid var(--border); white-space:nowrap; vertical-align:middle;}
+  .mg-table td.content-cell{white-space:normal; line-height:1.5; word-break:keep-all;}
+  .mg-table tbody tr{transition:background .12s ease;}
+  .mg-table tbody tr:hover{background:var(--surface-alt);}
+  .mg-table tbody tr.selected{background:var(--accent-soft);}
+  .mg-table tbody tr:last-child td{border-bottom:none;}
+  .mg-table input[type="checkbox"]{width:16px; height:16px; accent-color:var(--accent); cursor:pointer;}
+  .mg-empty-row td{text-align:center; padding:48px 10px; color:var(--text-tertiary);}
+
+  /* ---------- 주간 리포트 ---------- */
+  .report-top-row{display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap;}
+  .find-row{
+    display:flex; align-items:center; gap:8px; margin-bottom:14px; padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .find-row input{
+    flex:1; min-width:0; border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:8px 11px; font-size:13px; background:#fff; color:var(--text);
+  }
+  .find-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none;}
+  .find-status{font-size:12px; color:var(--text-tertiary); white-space:nowrap; min-width:64px; text-align:right;}
+  .report-textarea{
+    width:100%; min-height:400px; border:none; resize:vertical; background:transparent;
+    font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text); outline:none;
+  }
+  .report-textarea::placeholder{color:var(--text-tertiary);}
+
+  /* ---------- 설정 탭 ---------- */
+  .settings-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;}
+  .settings-span2{grid-column:1 / -1;}
+  .settings-info{font-size:13px; color:var(--text-secondary); line-height:1.7; margin:0 0 12px;}
+  @media (max-width:860px){ .settings-grid{grid-template-columns:1fr;} }
+
+  /* ---------- toast ---------- */
+  .toast-stack{position:fixed; right:24px; bottom:24px; display:flex; flex-direction:column; gap:8px; z-index:120;}
+  .toast{
+    background:#222; color:#fff; padding:11px 16px; border-radius:12px; font-size:13px;
+    box-shadow:var(--shadow-hover); opacity:0; transform:translateY(6px);
+    animation:toast-in .18s ease forwards;
+  }
+  @keyframes toast-in{ to{opacity:1; transform:translateY(0);} }
+
+  @media (prefers-reduced-motion:reduce){
+    .btn, .toast, .cal-tooltip{transition:none; animation:none;}
+  }
+</style>
+
+<div class="shell">
+
+  <div class="app-nav">
+    <div class="app-nav-brand">📋 일일업무 &amp; 할일 관리</div>
+    <div class="tab-switch">
+      <button class="tab-btn active" data-tab="today">오늘 업무</button>
+      <button class="tab-btn" data-tab="manage">전체 조회/관리</button>
+      <button class="tab-btn" data-tab="report">주간 리포트</button>
+      <button class="tab-btn" data-tab="settings">설정</button>
+    </div>
+  </div>
+
+  <div id="tabToday" class="tab-panel">
+
+  <div class="topbar">
+    <div class="topbar-titles">
+      <h1>오늘 업무</h1>
+      <p>오늘 할 일을 빠르게 관리하세요</p>
+    </div>
+    <div class="date-nav">
+      <button id="prevDay" title="이전날" aria-label="이전날">‹</button>
+      <div class="date-label" id="dateLabel"></div>
+      <button id="nextDay" title="다음날" aria-label="다음날">›</button>
+      <button class="today-btn" id="gotoToday">오늘로</button>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-chip" style="background:var(--accent-soft); color:var(--accent);">🗂️</div>
+      <div><div class="value" id="statTotal">6</div><div class="label">오늘 전체</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-chip" style="background:var(--status-progress-soft); color:var(--status-progress);">🕐</div>
+      <div><div class="value" id="statProgress">4</div><div class="label">진행중</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-chip" style="background:var(--status-hold-soft); color:var(--status-hold);">⏸</div>
+      <div><div class="value" id="statHold">1</div><div class="label">보류</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-chip" style="background:var(--status-done-soft); color:var(--status-done);">✓</div>
+      <div><div class="value" id="statRate">17%</div><div class="label">완료율</div></div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- ===== main column ===== -->
+    <div class="main-col">
+
+      <div class="card quick-add">
+        <div class="card-head">
+          <h2>빠른 입력</h2>
+          <span class="hint" id="qaHint">Enter로 바로 추가 · 목록의 항목을 클릭하면 여기서 수정할 수 있어요</span>
+        </div>
+        <div class="row">
+          <div class="field w150">
+            <label>프로젝트명</label>
+            <div class="field-with-btn combo-wrap">
+              <input id="qaProject" placeholder="예: 신제품기획" autocomplete="off">
+              <button type="button" class="cal-pick-btn combo-toggle-btn" id="qaProjectToggle" title="이전에 만든 프로젝트명 보기">▾</button>
+              <div class="combo-dropdown" id="qaProjectDropdown"></div>
+            </div>
+          </div>
+          <div class="field w120">
+            <label>업무종류</label>
+            <div class="field-with-btn combo-wrap">
+              <input id="qaCategory" placeholder="예: 기획" autocomplete="off">
+              <button type="button" class="cal-pick-btn combo-toggle-btn" id="qaCategoryToggle" title="이전에 만든 업무종류 보기">▾</button>
+              <div class="combo-dropdown" id="qaCategoryDropdown"></div>
+            </div>
+          </div>
+          <div class="field w90">
+            <label>우선순위</label>
+            <select id="qaPriority">
+              <option>상</option><option selected>중</option><option>하</option>
+            </select>
+          </div>
+          <div class="field w120">
+            <label>시간</label>
+            <input id="qaTime" placeholder="비우면 지금 시각">
+          </div>
+          <div class="field w150">
+            <label>마감일</label>
+            <div class="field-with-btn">
+              <input id="qaDue" placeholder="YYYY-MM-DD">
+              <button type="button" class="cal-pick-btn" id="qaDuePick" title="달력에서 선택">📅</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field grow">
+            <label>내용</label>
+            <input id="qaContent" placeholder="할 일을 입력하세요">
+          </div>
+        </div>
+        <label class="check-inline">
+          <input type="checkbox" id="qaDoneCheck">
+          완료 상태로 등록 (지난 업무 기록용)
+        </label>
+        <div class="qa-actions">
+          <button class="btn btn-primary" id="qaAdd">추가</button>
+          <button class="btn btn-tone-accent" id="qaSave" disabled>저장(수정)</button>
+          <button class="btn btn-ghost" id="qaClear">새로 입력</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-sm btn-tone-done" id="actDone">완료 처리</button>
+        <button class="btn btn-sm btn-tone-hold" id="actHold">보류</button>
+        <button class="btn btn-sm btn-tone-progress" id="actProgress">진행중</button>
+        <button class="btn btn-sm btn-tone-danger" id="actDelete">삭제</button>
+        <span class="sep"></span>
+        <button class="btn btn-sm btn-tone-accent" id="actCarryNext">선택 항목 다음날 이월</button>
+        <button class="btn btn-sm btn-tone-accent" id="actCarryPick">선택 항목 날짜 선택 이월</button>
+      </div>
+
+      <div class="card" style="padding:8px 14px;">
+        <div class="task-list-head">
+          <span class="hint">정렬/묶어보기</span>
+          <select id="taskGroupKey">
+            <option value="default">기본(프로젝트·업무종류)</option>
+            <option value="time">시간순</option>
+            <option value="category">업무종류별로 묶어보기</option>
+            <option value="due">마감일별로 묶어보기</option>
+            <option value="status">상태별로 묶어보기</option>
+            <option value="priority">우선순위별로 묶어보기</option>
+          </select>
+          <span class="hint">그 다음 기준</span>
+          <select id="taskGroupKey2">
+            <option value="none">없음</option>
+            <option value="time">시간순</option>
+            <option value="category">업무종류순</option>
+            <option value="due">마감일순</option>
+            <option value="status">상태순</option>
+            <option value="priority">우선순위순</option>
+          </select>
+          <button type="button" class="sort-dir-btn" id="taskSortDir" title="오름차순/내림차순 전환">▲</button>
+        </div>
+        <div id="taskList" class="task-list"></div>
+      </div>
+    </div>
+
+    <!-- ===== side column ===== -->
+    <div class="side-col">
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="calMonthLabel">2026년 8월</h2>
+          <div class="cal-nav">
+            <button id="calPrev">‹</button>
+            <button id="calNext">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><span class="legend-dot" style="background:var(--status-progress)"></span>주말</span>
+          <span><span class="legend-dot" style="background:var(--accent)"></span>공휴일</span>
+          <span><span class="legend-dot" style="background:var(--status-done)"></span>연차</span>
+          <span>숫자 = 미완료 항목</span>
+          <span>★ = 주요 일정</span>
+          <span>우클릭 = 연차 등록/해제</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>주요 일정</h2><span class="hint" id="schedHint">항목을 클릭하면 수정</span></div>
+        <div class="mini-list" id="scheduleList"></div>
+        <div class="sched-add-row">
+          <input id="schedInput" placeholder="이 날짜의 일정을 입력하세요">
+          <button class="btn btn-sm btn-primary" id="schedSave">추가</button>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="schedCancel" style="display:none; margin-top:6px;">새 일정</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>업무종류별 진행률</h2>
+          <select id="pstatProject" class="pstat-project-select"></select>
+        </div>
+        <div id="projectStats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>이 날짜가 마감인 항목</h2></div>
+        <div class="mini-list" id="dueList"></div>
+        <div class="qa-actions" style="margin-top:10px;">
+          <button class="btn btn-sm btn-tone-done" id="dueComplete">완료 처리</button>
+          <button class="btn btn-sm btn-tone-danger" id="dueDelete">삭제</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </div>
+  <!-- /#tabToday -->
+
+  <div id="tabManage" class="tab-panel" hidden>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head"><h2>검색 필터</h2></div>
+      <div class="row filter-row" style="margin-bottom:10px;">
+        <div class="field w150">
+          <label>시작일</label>
+          <div class="field-with-btn">
+            <input id="mgFrom">
+            <button type="button" class="cal-pick-btn" id="mgFromPick" title="달력에서 선택">📅</button>
+          </div>
+        </div>
+        <div class="field w150">
+          <label>종료일</label>
+          <div class="field-with-btn">
+            <input id="mgTo">
+            <button type="button" class="cal-pick-btn" id="mgToPick" title="달력에서 선택">📅</button>
+          </div>
+        </div>
+        <div class="field w120">
+          <label>상태</label>
+          <select id="mgStatus">
+            <option>전체</option><option>진행중</option><option>완료</option><option>보류</option>
+          </select>
+        </div>
+        <div class="field w150">
+          <label>프로젝트명</label>
+          <select id="mgProject"></select>
+        </div>
+        <div class="field w120">
+          <label>업무종류</label>
+          <select id="mgCategory"></select>
+        </div>
+        <div class="field grow">
+          <label>키워드</label>
+          <input id="mgKeyword" placeholder="내용 검색">
+        </div>
+      </div>
+      <div class="qa-actions">
+        <button class="btn btn-primary" id="mgSearch">검색</button>
+        <button class="btn btn-tone-accent" id="mgExportText">텍스트로 내보내기</button>
+        <button class="btn btn-tone-accent" id="mgExportExcel">엑셀로 내보내기</button>
+        <button class="btn btn-tone-accent" id="mgExportPdf">PDF로 내보내기</button>
+        <button class="btn btn-tone-accent" id="mgExportPpt">PPT로 내보내기</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-sm btn-tone-done" id="mgActDone">완료 처리</button>
+      <button class="btn btn-sm btn-tone-hold" id="mgActHold">보류</button>
+      <button class="btn btn-sm btn-tone-progress" id="mgActProgress">진행중</button>
+      <button class="btn btn-sm btn-tone-danger" id="mgActDelete">삭제</button>
+      <span class="hint" style="align-self:center; margin-left:6px;">Delete 키로도 삭제할 수 있어요</span>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="table-wrap">
+        <table class="mg-table" id="mgTable">
+          <colgroup>
+            <col class="col-check"><col class="col-date"><col class="col-time">
+            <col class="col-project"><col class="col-category"><col class="col-content">
+            <col class="col-priority"><col class="col-due"><col class="col-status">
+          </colgroup>
+          <thead>
+            <tr>
+              <th></th>
+              <th data-sort="date">날짜</th>
+              <th data-sort="time">시간</th>
+              <th data-sort="project">프로젝트명</th>
+              <th data-sort="category">업무종류</th>
+              <th data-sort="content">내용</th>
+              <th data-sort="priority">우선순위</th>
+              <th data-sort="due">마감일</th>
+              <th data-sort="status">상태</th>
+            </tr>
+          </thead>
+          <tbody id="mgTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- /#tabManage -->
+
+  <div id="tabReport" class="tab-panel" hidden>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="report-top-row">
+        <div class="date-nav">
+          <button id="repPrev" aria-label="이전주">‹</button>
+          <div class="date-label" id="repWeekLabel" style="min-width:280px;"></div>
+          <button id="repNext" aria-label="다음주">›</button>
+          <button class="today-btn" id="repThisWeek">이번주</button>
+        </div>
+        <div class="field w150" style="margin:0;">
+          <label>프로젝트명</label>
+          <select id="repProject"></select>
+        </div>
+        <button class="btn btn-primary" id="repGenerate">리포트 생성</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="find-row">
+        <input id="repFindInput" placeholder="리포트 내용에서 찾기">
+        <button class="btn btn-sm btn-ghost" id="repFindPrev" title="이전 찾기" type="button">‹ 이전</button>
+        <button class="btn btn-sm btn-ghost" id="repFindNext" title="다음 찾기" type="button">다음 ›</button>
+        <span class="find-status" id="repFindStatus"></span>
+      </div>
+      <textarea id="repText" class="report-textarea" placeholder="'리포트 생성' 버튼을 눌러 이번 주 리포트를 만들어보세요. 내용은 직접 수정할 수도 있습니다."></textarea>
+    </div>
+
+    <div class="qa-actions" style="margin-top:14px;">
+      <button class="btn btn-tone-accent" id="repCopy">클립보드 복사</button>
+      <button class="btn btn-tone-accent" id="repSave">텍스트 파일로 저장</button>
+      <button class="btn btn-tone-accent" id="repExportPdf">PDF로 내보내기</button>
+      <button class="btn btn-tone-accent" id="repExportPpt">PPT로 내보내기</button>
+      <button class="btn btn-tone-accent" id="repExportExcel">엑셀로 내보내기</button>
+    </div>
+  </div>
+  <!-- /#tabReport -->
+
+  <div id="tabSettings" class="tab-panel" hidden>
+    <div class="settings-grid">
+
+      <div class="card">
+        <div class="card-head"><h2>프로젝트 관리</h2><span class="hint">목록 클릭 = 이름변경 대상 선택</span></div>
+        <div class="mini-list" id="setProjectList"></div>
+        <div class="sched-add-row">
+          <input id="setProjectInput" placeholder="새 프로젝트명 또는 변경할 이름">
+          <button class="btn btn-sm btn-primary" id="setProjectAdd">추가</button>
+        </div>
+        <div class="qa-actions" style="margin-top:8px;">
+          <button class="btn btn-sm btn-tone-accent" id="setProjectRename">이름변경</button>
+          <button class="btn btn-sm btn-tone-danger" id="setProjectDelete">선택 삭제</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>업무종류 관리</h2><span class="hint">실제 사용중인 값만 표시</span></div>
+        <div class="mini-list" id="setCategoryList"></div>
+        <div class="sched-add-row">
+          <input id="setCategoryInput" placeholder="목록에서 선택 후 새 이름 입력">
+        </div>
+        <div class="qa-actions" style="margin-top:8px;">
+          <button class="btn btn-sm btn-tone-accent" id="setCategoryRename">이름변경</button>
+          <button class="btn btn-sm btn-tone-danger" id="setCategoryDelete">선택 삭제(값만 비움)</button>
+        </div>
+      </div>
+
+      <div class="card settings-span2">
+        <div class="card-head"><h2>매일 해야할 일 관리</h2><span class="hint">평일마다 자동 적용, 완료 안 하면 다음날로 이월</span></div>
+        <div class="mini-list" id="setRecurringList"></div>
+        <div class="row" style="margin-top:12px;">
+          <div class="field w150"><label>프로젝트명</label><input id="recProject" value="루틴"></div>
+          <div class="field w120"><label>업무종류</label><input id="recCategory"></div>
+          <div class="field w90"><label>우선순위</label>
+            <select id="recPriority"><option>상</option><option selected>중</option><option>하</option></select>
+          </div>
+          <div class="field grow"><label>내용</label><input id="recContent"></div>
+        </div>
+        <div class="qa-actions">
+          <button class="btn btn-primary" id="recAdd">추가</button>
+          <button class="btn btn-tone-accent" id="recSave" disabled>수정 저장</button>
+          <button class="btn btn-ghost" id="recClear">새로 입력</button>
+          <button class="btn btn-tone-accent" id="recApplyNow">오늘 날짜에 지금 적용</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>휴일 / 연차 관리</h2></div>
+        <p class="settings-info">공휴일(설날·추석 등 음력 포함)은 자동 계산되어 달력에 표시됩니다. 개인 연차나
+        추가로 표시하고 싶은 날짜만 여기서 등록하세요.</p>
+        <div class="mini-list" id="setHolidayList"></div>
+        <div class="row" style="margin-top:12px;">
+          <div class="field w150"><label>날짜</label><input id="holDate" placeholder="YYYY-MM-DD"></div>
+          <div class="field grow"><label>이름</label><input id="holName" placeholder="예: 여름휴가"></div>
+          <div class="field w120"><label>종류</label>
+            <select id="holType"><option value="annual_leave">개인 연차</option><option value="custom">기타 휴일</option></select>
+          </div>
+        </div>
+        <div class="qa-actions">
+          <button class="btn btn-primary" id="holAdd">추가</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>데이터 백업 / 프로그램 정보</h2></div>
+        <p class="settings-info" id="appInfoText">불러오는 중...</p>
+        <div class="qa-actions">
+          <button class="btn btn-tone-accent" id="backupBtn">데이터 백업(다른 이름으로 저장)</button>
+        </div>
+      </div>
+
+      <div class="card settings-span2">
+        <div class="card-head">
+          <h2>날짜 정리 (이월 오류 복구)</h2>
+          <span class="hint">오늘 이후 날짜에 남아있는 미완료 항목을 오늘로 되돌립니다</span>
+        </div>
+        <p class="settings-info">
+          이전 버전에는 달력에서 미래 날짜를 열어보기만 해도 미완료 항목이 그 날짜로 옮겨지는
+          문제가 있었습니다. 그때 엉뚱한 날짜로 밀려간 항목이 있으면 아래 목록에서 해당 날짜를
+          골라 오늘로 되돌릴 수 있습니다. (완료된 항목은 건드리지 않으며, Ctrl+Z로 되돌리기 가능)
+        </p>
+        <div id="repairList" class="mini-list"></div>
+
+        <div class="card-head" style="margin-top:18px;">
+          <h2 style="font-size:14px;">등록일이 처음 만든 날짜와 다른 항목</h2>
+          <span class="hint">원래 만든 날짜로 되돌릴 수 있습니다</span>
+        </div>
+        <p class="settings-info">
+          이월 버그로 날짜가 밀려버린 항목을 찾아 보여줍니다. 정상적으로 자동 이월된 항목도
+          함께 나올 수 있으니, 목록을 보고 되돌릴 항목만 고르시면 됩니다.
+          되돌린 항목은 그 날짜에 고정되어 자동 이월이 다시 건드리지 않습니다.
+        </p>
+        <div id="movedList" class="mini-list"></div>
+
+        <div class="qa-actions">
+          <button class="btn btn-ghost" id="repairRefresh">다시 확인</button>
+          <button class="btn btn-tone-accent" id="restoreAllCreated">전체를 만든 날짜로 되돌리기</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- /#tabSettings -->
+</div>
+
+<div class="cal-tooltip" id="calTooltip"></div>
+<div class="ctx-menu" id="ctxMenu"></div>
+
+<div class="modal-overlay" id="pickModal">
+  <div class="modal">
+    <h3 id="pickModalTitle">날짜 선택</h3>
+    <p id="pickModalDesc">달력에서 날짜를 골라주세요.</p>
+    <div class="card-head" style="margin-bottom:8px;">
+      <span id="pickCalLabel" class="pick-cal-label"></span>
+      <div class="cal-nav">
+        <button id="pickCalPrev">‹</button>
+        <button id="pickCalNext">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="pickCalGrid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="pickCancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var WD = ["일","월","화","수","목","금","토"];
+  var today = (function(){ var d = new Date(); return iso(d.getFullYear(), d.getMonth() + 1, d.getDate()); })();
+  var selectedDate = today;
+  var editingId = null;
+  var selectedIds = new Set();
+  var lastTaskCheckIndex = null;
+  var currentTaskList = [];
+  var currentDueList = [];
+  var editingScheduleId = null;
+  var currentTab = "today";
+  var calYear, calMonth, calMonthData = { counts:{}, scheduleDates:[], customHolidays:{}, publicHolidays:{} };
+  var pickCal = { year:0, month:0, onPick:null, highlight:null };
+
+  function api(){ return window.pywebview.api; }
+
+  /* ---------------- date helpers ---------------- */
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function iso(y, m, d){ return y + "-" + pad(m) + "-" + pad(d); }
+  function parseIso(s){ var p = s.split("-").map(Number); return { y: p[0], m: p[1], d: p[2] }; }
+  function addDays(dateStr, delta){
+    var p = parseIso(dateStr);
+    var dt = new Date(p.y, p.m - 1, p.d);
+    dt.setDate(dt.getDate() + delta);
+    return iso(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+  function weekdayName(dateStr){
+    var p = parseIso(dateStr);
+    var dt = new Date(p.y, p.m - 1, p.d);
+    return "일월화수목금토"[dt.getDay()];
+  }
+  function fmtDateLabel(dateStr){
+    var p = parseIso(dateStr);
+    return p.y + "년 " + p.m + "월 " + p.d + "일 (" + weekdayName(dateStr) + ")";
+  }
+  function daysInMonth(y, m){ return new Date(y, m, 0).getDate(); }
+  function firstWeekday(y, m){ return new Date(y, m - 1, 1).getDay(); }
+  function nowTime(){ var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function toast(msg){
+    var stack = document.getElementById("toastStack");
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 2600);
+  }
+
+  /* ---------------- 실행 취소 / 다시 실행 (Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z) ---------------- */
+  var undoStack = [];
+  var redoStack = [];
+  function pushUndo(label, fn, redoFn){
+    undoStack.push({ label: label, fn: fn, redoFn: redoFn });
+    if(undoStack.length > 50) undoStack.shift();
+    redoStack = [];
+  }
+  async function refreshAfterUndoRedo(){
+    await refreshProjectChoices();
+    await renderAll();
+    if(currentTab === "manage") await renderManageTable();
+    if(currentTab === "settings") await refreshSettingsTab();
+  }
+  async function onUndo(){
+    if(!undoStack.length) return;
+    var entry = undoStack.pop();
+    await entry.fn();
+    redoStack.push(entry);
+    await refreshAfterUndoRedo();
+    toast("실행을 취소했습니다: " + entry.label);
+  }
+  async function onRedo(){
+    if(!redoStack.length || !redoStack[redoStack.length - 1].redoFn) return;
+    var entry = redoStack.pop();
+    await entry.redoFn();
+    undoStack.push(entry);
+    await refreshAfterUndoRedo();
+    toast("다시 실행했습니다: " + entry.label);
+  }
+  document.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")){
+      e.preventDefault();
+      onUndo();
+    } else if((e.ctrlKey || e.metaKey) && ((e.shiftKey && (e.key === "z" || e.key === "Z")) || e.key === "y" || e.key === "Y")){
+      e.preventDefault();
+      onRedo();
+    }
+  });
+
+  /* ---------------- 탭 전환 ---------------- */
+  document.querySelectorAll(".tab-btn").forEach(function(btn){
+    btn.addEventListener("click", async function(){
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.toggle("active", b === btn); });
+      document.getElementById("tabToday").hidden = currentTab !== "today";
+      document.getElementById("tabManage").hidden = currentTab !== "manage";
+      document.getElementById("tabReport").hidden = currentTab !== "report";
+      document.getElementById("tabSettings").hidden = currentTab !== "settings";
+      if(currentTab === "manage") await renderManageTable();
+      if(currentTab === "report") renderReportLabel();
+      if(currentTab === "settings") await refreshSettingsTab();
+    });
+  });
+
+  /* ---------------- 프로젝트/업무종류 선택지 공통 갱신 ---------------- */
+  var cachedProjects = [];
+  var cachedCategories = [];
+
+  async function refreshProjectChoices(){
+    var projects = await api().get_projects();
+    cachedProjects = projects;
+
+    var pstatSel = document.getElementById("pstatProject");
+    var prevPstat = pstatSel.value;
+    pstatSel.innerHTML = projects.map(function(p){ return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>'; }).join("");
+    if(projects.indexOf(prevPstat) !== -1) pstatSel.value = prevPstat;
+
+    ["mgProject", "repProject"].forEach(function(id){
+      var sel = document.getElementById(id);
+      var prev = sel.value;
+      sel.innerHTML = '<option>전체</option>' + projects.map(function(p){ return '<option>' + escapeHtml(p) + '</option>'; }).join("");
+      sel.value = projects.indexOf(prev) !== -1 || prev === "전체" ? prev : "전체";
+    });
+
+    var categories = await api().get_categories();
+    cachedCategories = categories;
+    var catSel = document.getElementById("mgCategory");
+    var prevCat = catSel.value;
+    catSel.innerHTML = '<option>전체</option>' + categories.map(function(c){ return '<option>' + escapeHtml(c) + '</option>'; }).join("");
+    catSel.value = categories.indexOf(prevCat) !== -1 || prevCat === "전체" ? prevCat : "전체";
+  }
+
+  function setupCombo(inputId, toggleId, dropdownId, getOptions){
+    var input = document.getElementById(inputId);
+    var toggle = document.getElementById(toggleId);
+    var dropdown = document.getElementById(dropdownId);
+
+    function renderOptions(showAll){
+      var typed = input.value.trim().toLowerCase();
+      var options = getOptions().filter(function(o){ return showAll || !typed || o.toLowerCase().indexOf(typed) !== -1; });
+      if(!options.length){
+        dropdown.innerHTML = '<div class="combo-empty">등록된 항목이 없습니다. 새로 입력해보세요.</div>';
+        return;
+      }
+      dropdown.innerHTML = options.map(function(o){
+        return '<button type="button" class="combo-option">' + escapeHtml(o) + '</button>';
+      }).join("");
+      dropdown.querySelectorAll(".combo-option").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          input.value = btn.textContent;
+          closeDropdown();
+          input.focus();
+        });
+      });
+    }
+    function openDropdown(showAll){
+      renderOptions(showAll);
+      dropdown.classList.add("open");
+    }
+    function closeDropdown(){
+      dropdown.classList.remove("open");
+    }
+    toggle.addEventListener("click", function(){
+      if(dropdown.classList.contains("open")) closeDropdown(); else openDropdown(true);
+    });
+    input.addEventListener("focus", function(){ openDropdown(true); });
+    input.addEventListener("input", function(){ openDropdown(false); });
+    document.addEventListener("click", function(e){
+      if(!e.target.closest("#" + inputId) && !e.target.closest("#" + toggleId) && !e.target.closest("#" + dropdownId)){
+        closeDropdown();
+      }
+    });
+  }
+  setupCombo("qaProject", "qaProjectToggle", "qaProjectDropdown", function(){ return cachedProjects; });
+  setupCombo("qaCategory", "qaCategoryToggle", "qaCategoryDropdown", function(){ return cachedCategories; });
+
+  /* ---------------- 오늘 업무 ---------------- */
+  async function goToDate(d){
+    selectedDate = d;
+    selectedIds.clear();
+    clearQuickAddContent();
+    clearScheduleForm();
+    await renderAll();
+  }
+
+  async function renderAll(){
+    document.getElementById("dateLabel").textContent = fmtDateLabel(selectedDate);
+    currentTaskList = await api().get_tasks_for_date(selectedDate);
+    renderTaskListDom();
+    renderStats();
+    currentDueList = await api().get_due_items(selectedDate);
+    renderDueListDom();
+    var scheds = await api().get_schedules_for_date(selectedDate);
+    renderScheduleListDom(scheds);
+    var p = parseIso(selectedDate);
+    if(calYear !== p.y || calMonth !== p.m){
+      calYear = p.y; calMonth = p.m;
+      await loadCalendarMonth();
+    } else {
+      renderCalendar();
+    }
+    await renderProjectStats();
+  }
+
+  var taskSort = { key: "default", dir: "asc", key2: "none" };
+  var displayTaskList = [];
+
+  function taskGroupLabel(t, key){
+    switch(key){
+      case "category": return t.category || "미분류";
+      case "due": return t.due || "마감일 없음";
+      case "status": return t.status;
+      case "priority": return "우선순위 " + t.priority;
+      default: return "";
+    }
+  }
+  function taskSortValue(t, key){
+    switch(key){
+      case "time": return t.time;
+      case "category": return t.category || "￿";
+      case "due": return t.due || "9999-99-99";
+      case "status": return { "진행중": 0, "보류": 1, "완료": 2 }[t.status];
+      case "priority": return { "상": 0, "중": 1, "하": 2 }[t.priority];
+      default: return 0;
+    }
+  }
+  function getSortedTaskList(){
+    if(taskSort.key === "default" && taskSort.key2 === "none") return currentTaskList.slice();
+    var arr = currentTaskList.slice();
+    arr.sort(function(a, b){
+      var cmp = 0;
+      if(taskSort.key !== "default"){
+        var va = taskSortValue(a, taskSort.key), vb = taskSortValue(b, taskSort.key);
+        cmp = va < vb ? -1 : va > vb ? 1 : 0;
+      }
+      if(cmp === 0 && taskSort.key2 !== "none"){
+        var va2 = taskSortValue(a, taskSort.key2), vb2 = taskSortValue(b, taskSort.key2);
+        cmp = va2 < vb2 ? -1 : va2 > vb2 ? 1 : 0;
+      }
+      if(cmp === 0) cmp = a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+      return taskSort.dir === "asc" ? cmp : -cmp;
+    });
+    return arr;
+  }
+
+  function renderTaskListDom(){
+    var wrap = document.getElementById("taskList");
+    wrap.innerHTML = "";
+    if(!currentTaskList.length){
+      wrap.innerHTML = '<div class="empty-state"><div class="glyph">🌤️</div><p>등록된 항목이 없습니다. 위에서 빠르게 추가해보세요.</p></div>';
+      displayTaskList = [];
+      updateToolbarState();
+      return;
+    }
+    var list = getSortedTaskList();
+    displayTaskList = list;
+    var showGroups = taskSort.key !== "default" && taskSort.key !== "time";
+    var canMove = taskSort.key === "default" && taskSort.key2 === "none";
+    var lastGroup = null;
+    list.forEach(function(t, idx){
+      if(showGroups){
+        var g = taskGroupLabel(t, taskSort.key);
+        if(g !== lastGroup){
+          var header = document.createElement("div");
+          header.className = "task-group-header";
+          header.textContent = g;
+          wrap.appendChild(header);
+          lastGroup = g;
+        }
+      }
+      var row = document.createElement("div");
+      row.className = "task-row";
+      row.dataset.id = t.id;
+      var overdue = t.due && t.due < today && t.status !== "완료";
+      var moveBtns = canMove ?
+        '<div class="move-btns">' +
+          '<button class="move-btn" data-id="' + t.id + '" data-dir="up" title="위로"' + (idx === 0 ? " disabled" : "") + '>▲</button>' +
+          '<button class="move-btn" data-id="' + t.id + '" data-dir="down" title="아래로"' + (idx === list.length - 1 ? " disabled" : "") + '>▼</button>' +
+        '</div>' : '<div class="move-btns"></div>';
+      row.innerHTML =
+        '<input type="checkbox" data-id="' + t.id + '"' + (selectedIds.has(t.id) ? " checked" : "") + '>' +
+        moveBtns +
+        '<div class="task-time">' + t.time + '</div>' +
+        '<div class="task-main task-clickable">' +
+          '<div class="task-tags">' +
+            '<span class="pill pill-project">' + escapeHtml(t.project) + '</span>' +
+            (t.category ? '<span class="pill pill-category">' + escapeHtml(t.category) + '</span>' : '') +
+            '<span class="pill-dot priority-dot-' + t.priority + '" title="우선순위 ' + t.priority + '"></span>' +
+          '</div>' +
+          '<div class="task-content' + (t.status === "완료" ? " is-done" : "") + '">' + escapeHtml(t.content) + '</div>' +
+        '</div>' +
+        '<div class="task-due' + (overdue ? " overdue" : "") + '">' + (t.due ? "마감 " + t.due.slice(5) : "") + '</div>' +
+        '<span class="pill pill-status-' + t.status + '">' + t.status + '</span>' +
+        '<button class="edit-btn" title="수정하기" data-id="' + t.id + '">✎</button>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll(".move-btn").forEach(function(btn){
+      btn.addEventListener("click", async function(e){
+        e.stopPropagation();
+        var res = await api().move_task(btn.dataset.id, btn.dataset.dir);
+        if(res.ok){
+          currentTaskList = await api().get_tasks_for_date(selectedDate);
+          renderTaskListDom();
+        }
+      });
+    });
+    wrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+      cb.addEventListener("change", function(){
+        if(cb.checked) selectedIds.add(cb.dataset.id); else selectedIds.delete(cb.dataset.id);
+        updateToolbarState();
+      });
+      cb.addEventListener("click", function(e){
+        var idx = displayTaskList.findIndex(function(t){ return t.id === cb.dataset.id; });
+        if(e.shiftKey && lastTaskCheckIndex !== null){
+          var lo = Math.min(lastTaskCheckIndex, idx), hi = Math.max(lastTaskCheckIndex, idx);
+          var shouldCheck = cb.checked;
+          for(var i = lo; i <= hi; i++){
+            if(shouldCheck) selectedIds.add(displayTaskList[i].id); else selectedIds.delete(displayTaskList[i].id);
+          }
+          renderTaskListDom();
+          updateToolbarState();
+        }
+        lastTaskCheckIndex = idx;
+      });
+    });
+    wrap.querySelectorAll(".task-clickable, .edit-btn").forEach(function(el){
+      el.addEventListener("click", function(e){
+        e.stopPropagation();
+        beginEdit(el.dataset.id || el.closest(".task-row").dataset.id);
+      });
+    });
+    updateToolbarState();
+  }
+
+  var TASK_SORT_OPTIONS2 = [
+    { value: "none", label: "없음" },
+    { value: "time", label: "시간순" },
+    { value: "category", label: "업무종류순" },
+    { value: "due", label: "마감일순" },
+    { value: "status", label: "상태순" },
+    { value: "priority", label: "우선순위순" },
+  ];
+  function refreshSecondarySortOptions(){
+    var sel2 = document.getElementById("taskGroupKey2");
+    var current = sel2.value;
+    var filtered = TASK_SORT_OPTIONS2.filter(function(o){ return o.value === "none" || o.value !== taskSort.key; });
+    sel2.innerHTML = filtered.map(function(o){ return '<option value="' + o.value + '">' + o.label + '</option>'; }).join("");
+    if(filtered.some(function(o){ return o.value === current; })){
+      sel2.value = current;
+    } else {
+      sel2.value = "none";
+      taskSort.key2 = "none";
+    }
+  }
+  document.getElementById("taskGroupKey").addEventListener("change", function(){
+    taskSort.key = this.value;
+    if(taskSort.key === "default"){
+      // "기본"을 다시 선택하면 수동 순서(위/아래 이동)로 완전히 돌아가도록 2차 기준도 함께 초기화한다.
+      taskSort.key2 = "none";
+      document.getElementById("taskGroupKey2").value = "none";
+    }
+    refreshSecondarySortOptions();
+    renderTaskListDom();
+  });
+  document.getElementById("taskGroupKey2").addEventListener("change", function(){
+    taskSort.key2 = this.value;
+    renderTaskListDom();
+  });
+  document.getElementById("taskSortDir").addEventListener("click", function(){
+    taskSort.dir = taskSort.dir === "asc" ? "desc" : "asc";
+    this.textContent = taskSort.dir === "asc" ? "▲" : "▼";
+    renderTaskListDom();
+  });
+
+  function beginEdit(id){
+    var t = currentTaskList.find(function(x){ return x.id === id; });
+    if(!t) return;
+    editingId = id;
+    document.getElementById("qaProject").value = t.project || "";
+    document.getElementById("qaCategory").value = t.category || "";
+    document.getElementById("qaPriority").value = t.priority;
+    document.getElementById("qaContent").value = t.content;
+    document.getElementById("qaDue").value = t.due || "";
+    document.getElementById("qaTime").value = ""; // 항상 비움: 원래 시간 유지 위해
+    document.getElementById("qaDoneCheck").checked = t.status === "완료";
+    document.getElementById("qaHint").textContent = "'" + t.content + "' 수정 중 · 시간을 비워두면 원래 시간이 유지됩니다";
+    document.getElementById("qaSave").disabled = false;
+    document.getElementById("qaContent").focus();
+    renderTaskListDom();
+  }
+
+  function updateToolbarState(){
+    var has = selectedIds.size > 0;
+    ["actDone", "actHold", "actProgress", "actDelete", "actCarryNext", "actCarryPick"].forEach(function(id){
+      document.getElementById(id).disabled = !has;
+    });
+  }
+
+  function renderStats(){
+    var total = currentTaskList.length;
+    var progress = currentTaskList.filter(function(t){ return t.status === "진행중"; }).length;
+    var hold = currentTaskList.filter(function(t){ return t.status === "보류"; }).length;
+    var done = currentTaskList.filter(function(t){ return t.status === "완료"; }).length;
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statProgress").textContent = progress;
+    document.getElementById("statHold").textContent = hold;
+    document.getElementById("statRate").textContent = total ? Math.round(done / total * 100) + "%" : "0%";
+  }
+
+  function renderDueListDom(){
+    var wrap = document.getElementById("dueList");
+    if(!currentDueList.length){
+      wrap.innerHTML = '<div class="mini-item"><span class="body meta">이 날짜가 마감인 항목이 없습니다.</span></div>';
+      return;
+    }
+    wrap.innerHTML = currentDueList.map(function(t){
+      return '<div class="mini-item editable" data-id="' + t.id + '">' +
+        '<input type="checkbox" class="due-check" data-id="' + t.id + '">' +
+        '<div class="ico" style="background:var(--accent-soft); color:var(--accent);">⏰</div>' +
+        '<div class="body"><div class="title">' + (t.status === "완료" ? "✔ " : "") + escapeHtml(t.content) + '</div>' +
+        '<div class="meta">' + escapeHtml(t.project || "") + ' · ' + t.status + '</div></div></div>';
+    }).join("");
+  }
+
+  function selectedDueIds(){
+    return Array.from(document.querySelectorAll(".due-check:checked")).map(function(cb){ return cb.dataset.id; });
+  }
+
+  document.getElementById("dueComplete").addEventListener("click", async function(){
+    var ids = selectedDueIds();
+    if(!ids.length){ toast("완료 처리할 항목을 선택해 주세요."); return; }
+    var prev = await api().set_status(ids, "완료");
+    pushUndo("상태 변경", function(){ return api().undo_set_status(prev); }, function(){ return api().set_status(ids, "완료"); });
+    await renderAll();
+    toast("완료 처리했습니다.");
+  });
+  document.getElementById("dueDelete").addEventListener("click", async function(){
+    var ids = selectedDueIds();
+    if(!ids.length){ toast("삭제할 항목을 선택해 주세요."); return; }
+    if(!confirm("선택한 항목을 삭제하시겠습니까?")) return;
+    var rows = await api().delete_tasks(ids);
+    pushUndo("항목 삭제", function(){ return api().restore_tasks(rows); }, function(){ return api().delete_tasks(ids); });
+    await renderAll();
+    toast(ids.length + "건을 삭제했습니다.");
+  });
+
+  /* ---------------- 주요 일정 ---------------- */
+  function renderScheduleListDom(scheds){
+    window.__currentSchedules = scheds;
+    var wrap = document.getElementById("scheduleList");
+    if(!scheds.length){
+      wrap.innerHTML = '<div class="mini-item"><span class="body meta">등록된 일정이 없습니다.</span></div>';
+      return;
+    }
+    wrap.innerHTML = scheds.map(function(s){
+      return '<div class="mini-item editable' + (s.id === editingScheduleId ? " is-editing" : "") + '" data-id="' + s.id + '">' +
+        '<div class="ico" style="background:var(--status-progress-soft); color:var(--status-progress);">📌</div>' +
+        '<div class="body sched-edit-target" data-id="' + s.id + '"><div class="title">' + escapeHtml(s.content) + '</div></div>' +
+        '<button class="mini-del sched-del" data-id="' + s.id + '" title="삭제">×</button>' +
+        '</div>';
+    }).join("");
+    wrap.querySelectorAll(".sched-edit-target").forEach(function(el){
+      el.addEventListener("click", function(){ beginScheduleEdit(el.dataset.id); });
+    });
+    wrap.querySelectorAll(".sched-del").forEach(function(btn){
+      btn.addEventListener("click", function(e){ e.stopPropagation(); deleteSchedule(btn.dataset.id); });
+    });
+  }
+
+  function beginScheduleEdit(id){
+    var s = (window.__currentSchedules || []).find(function(x){ return x.id === id; });
+    if(!s) return;
+    editingScheduleId = id;
+    document.getElementById("schedInput").value = s.content;
+    document.getElementById("schedInput").focus();
+    document.getElementById("schedSave").textContent = "수정 저장";
+    document.getElementById("schedCancel").style.display = "inline-flex";
+    document.getElementById("schedHint").textContent = "일정을 수정하는 중";
+    renderScheduleListDom(window.__currentSchedules);
+  }
+
+  function clearScheduleForm(){
+    editingScheduleId = null;
+    document.getElementById("schedInput").value = "";
+    document.getElementById("schedSave").textContent = "추가";
+    document.getElementById("schedCancel").style.display = "none";
+    document.getElementById("schedHint").textContent = "항목을 클릭하면 수정";
+  }
+
+  async function deleteSchedule(id){
+    await api().delete_schedule(id);
+    if(editingScheduleId === id) clearScheduleForm();
+    var scheds = await api().get_schedules_for_date(selectedDate);
+    renderScheduleListDom(scheds);
+    await loadCalendarMonth();
+    toast("일정을 삭제했습니다.");
+  }
+
+  document.getElementById("schedSave").addEventListener("click", async function(){
+    var content = document.getElementById("schedInput").value.trim();
+    if(!content){ toast("일정 내용을 입력해 주세요."); return; }
+    if(editingScheduleId){
+      await api().update_schedule(editingScheduleId, content);
+      toast("일정을 수정했습니다.");
+    } else {
+      await api().add_schedule(selectedDate, content);
+      toast("일정을 추가했습니다.");
+    }
+    clearScheduleForm();
+    var scheds = await api().get_schedules_for_date(selectedDate);
+    renderScheduleListDom(scheds);
+    await loadCalendarMonth();
+  });
+  document.getElementById("schedInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter") document.getElementById("schedSave").click();
+  });
+  document.getElementById("schedCancel").addEventListener("click", clearScheduleForm);
+
+  /* ---------------- 빠른 입력 / 수정 ---------------- */
+  function clearQuickAddContent(){
+    document.getElementById("qaContent").value = "";
+    document.getElementById("qaTime").value = "";
+    document.getElementById("qaDue").value = "";
+    document.getElementById("qaDoneCheck").checked = false;
+    editingId = null;
+    document.getElementById("qaSave").disabled = true;
+    document.getElementById("qaHint").textContent = "Enter로 바로 추가 · 목록의 항목을 클릭하면 여기서 수정할 수 있어요";
+    renderTaskListDom();
+  }
+
+  function readQuickAddPayload(){
+    return {
+      date: selectedDate,
+      project: document.getElementById("qaProject").value.trim(),
+      category: document.getElementById("qaCategory").value.trim(),
+      priority: document.getElementById("qaPriority").value,
+      time: document.getElementById("qaTime").value.trim(),
+      due: document.getElementById("qaDue").value.trim() || null,
+      content: document.getElementById("qaContent").value.trim(),
+      status: document.getElementById("qaDoneCheck").checked ? "완료" : "진행중",
+    };
+  }
+
+  document.getElementById("qaAdd").addEventListener("click", async function(){
+    try {
+      var payload = readQuickAddPayload();
+      if(!payload.content){ toast("내용을 입력해 주세요."); return; }
+      var res = await api().add_task(payload);
+      if(!res.ok){ toast("추가에 실패했습니다: " + (res.error || "알 수 없는 오류")); return; }
+      var addedState = { id: res.task.id };
+      pushUndo("항목 추가",
+        function(){ return api().delete_tasks([addedState.id]); },
+        async function(){ var r = await api().add_task(payload); addedState.id = r.task.id; });
+      clearQuickAddContent();
+      await refreshProjectChoices();
+      await renderAll();
+      toast("항목을 추가했습니다. (이 날짜 총 " + currentTaskList.length + "건)");
+    } catch(err) {
+      toast("추가 중 오류가 발생했습니다: " + (err && err.message ? err.message : err));
+      console.error(err);
+    }
+  });
+
+  document.getElementById("qaSave").addEventListener("click", async function(){
+    if(!editingId) return;
+    var savedEditId = editingId;
+    var payload = readQuickAddPayload();
+    if(!payload.content){ toast("내용을 입력해 주세요."); return; }
+    var res = await api().update_task(editingId, payload);
+    if(!res.ok){ toast("수정에 실패했습니다."); return; }
+    var prev = res.prev;
+    pushUndo("항목 수정",
+      function(){ return api().undo_update_task(prev); },
+      function(){ return api().update_task(savedEditId, payload); });
+    clearQuickAddContent();
+    await refreshProjectChoices();
+    await renderAll();
+    toast("수정 내용을 저장했습니다.");
+  });
+
+  document.getElementById("qaContent").addEventListener("keydown", function(e){
+    if(e.key === "Enter") document.getElementById(editingId ? "qaSave" : "qaAdd").click();
+  });
+  document.getElementById("qaClear").addEventListener("click", clearQuickAddContent);
+
+  /* ---------------- 상태 변경 / 삭제 / 이월 (오늘 업무) ---------------- */
+  async function setStatusForSelected(status, label){
+    var ids = Array.from(selectedIds);
+    var prev = await api().set_status(ids, status);
+    pushUndo("상태 변경", function(){ return api().undo_set_status(prev); }, function(){ return api().set_status(ids, status); });
+    selectedIds.clear();
+    await renderAll();
+    toast(label);
+  }
+  document.getElementById("actDone").addEventListener("click", function(){ setStatusForSelected("완료", "완료 처리했습니다."); });
+  document.getElementById("actHold").addEventListener("click", function(){ setStatusForSelected("보류", "보류로 변경했습니다."); });
+  document.getElementById("actProgress").addEventListener("click", function(){ setStatusForSelected("진행중", "진행중으로 변경했습니다."); });
+
+  document.getElementById("actDelete").addEventListener("click", async function(){
+    var ids = Array.from(selectedIds);
+    if(!ids.length) return;
+    if(!confirm("선택한 항목을 삭제하시겠습니까?")) return;
+    var rows = await api().delete_tasks(ids);
+    pushUndo("항목 삭제", function(){ return api().restore_tasks(rows); }, function(){ return api().delete_tasks(ids); });
+    selectedIds.clear();
+    clearQuickAddContent();
+    await renderAll();
+    toast(ids.length + "건을 삭제했습니다.");
+  });
+
+  async function doCarryOver(ids, fromDate, toDate){
+    var res = await api().carry_over(ids, toDate);
+    pushUndo("이월", function(){ return api().carry_over(ids, fromDate); }, function(){ return api().carry_over(ids, toDate); });
+    selectedIds.clear();
+    await renderAll();
+    toast(res.moved + "건을 " + toDate + "로 이월했습니다.");
+  }
+  document.getElementById("actCarryNext").addEventListener("click", async function(){
+    var ids = Array.from(selectedIds);
+    if(!ids.length) return;
+    var next = addDays(selectedDate, 1);
+    if(!confirm("선택한 " + ids.length + "건을 " + next + "로 넘기시겠습니까?")) return;
+    await doCarryOver(ids, selectedDate, next);
+  });
+  document.getElementById("actCarryPick").addEventListener("click", function(){
+    var ids = Array.from(selectedIds);
+    if(!ids.length) return;
+    var fromDate = selectedDate;
+    openPickerModal({
+      title: "이월할 날짜 선택",
+      desc: "선택한 항목을 옮길 날짜를 달력에서 골라주세요.",
+      initialDate: addDays(selectedDate, 1),
+      onPick: async function(dateStr){
+        if(!confirm("선택한 " + ids.length + "건을 " + dateStr + "로 넘기시겠습니까?")) return;
+        await doCarryOver(ids, fromDate, dateStr);
+      }
+    });
+  });
+
+  /* ---------------- 업무종류별 진행률 ---------------- */
+  async function renderProjectStats(){
+    var sel = document.getElementById("pstatProject");
+    if(!sel.value) return;
+    var stats = await api().get_category_stats(sel.value);
+    var wrap = document.getElementById("projectStats");
+    if(!stats.length){
+      wrap.innerHTML = '<div class="pstat-empty">이 프로젝트에는 업무종류별 기록이 없습니다.</div>';
+      return;
+    }
+    wrap.innerHTML = stats.map(function(c){
+      var pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+      return '<div class="pstat-row">' +
+        '<div class="pstat-top"><span class="name">' + escapeHtml(c.name) + '</span><span class="frac">' + c.done + '/' + c.total + ' · ' + pct + '%</span></div>' +
+        '<div class="pstat-track"><div class="pstat-fill" style="width:' + pct + '%;"></div></div>' +
+        '</div>';
+    }).join("");
+  }
+  document.getElementById("pstatProject").addEventListener("change", renderProjectStats);
+
+  /* ---------------- 달력 ---------------- */
+  async function loadCalendarMonth(){
+    calMonthData = await api().get_calendar_month(calYear, calMonth);
+    renderCalendar();
+  }
+
+  var calendarBuilt = false;
+  function buildCalendarGridOnce(){
+    if(calendarBuilt) return;
+    calendarBuilt = true;
+    var container = document.getElementById("calGrid");
+    WD.forEach(function(w){
+      var el = document.createElement("div");
+      el.className = "cal-wd";
+      el.textContent = w;
+      container.appendChild(el);
+    });
+    window.__calDayButtons = [];
+    for(var r = 0; r < 6; r++){
+      var rowButtons = [];
+      for(var c = 0; c < 7; c++){
+        var cell = document.createElement("div");
+        cell.className = "cal-cell empty";
+        container.appendChild(cell);
+        rowButtons.push(cell);
+      }
+      window.__calDayButtons.push(rowButtons);
+    }
+  }
+
+  function pendingCountFor(dateStr){ return calMonthData.counts[dateStr] || 0; }
+
+  function renderCalendar(){
+    buildCalendarGridOnce();
+    document.getElementById("calMonthLabel").textContent = calYear + "년 " + calMonth + "월";
+    var lead = firstWeekday(calYear, calMonth);
+    var total = daysInMonth(calYear, calMonth);
+    var scheduleSet = {};
+    (calMonthData.scheduleDates || []).forEach(function(d){ scheduleSet[d] = true; });
+
+    for(var r = 0; r < 6; r++){
+      for(var c = 0; c < 7; c++){
+        var cell = window.__calDayButtons[r][c];
+        var dayNum = r * 7 + c - lead + 1;
+        if(dayNum < 1 || dayNum > total){
+          cell.className = "cal-cell empty";
+          cell.innerHTML = "";
+          cell.onclick = null;
+          cell.oncontextmenu = null;
+          continue;
+        }
+        var dateStr = iso(calYear, calMonth, dayNum);
+        var cls = ["cal-cell"];
+        if(c === 0 || c === 6) cls.push("weekend");
+        var custom = calMonthData.customHolidays[dateStr];
+        var isPublicHoliday = !!calMonthData.publicHolidays[dateStr];
+        if(isPublicHoliday) cls.push("holiday");
+        if(custom && custom.type === "annual_leave") cls.push("leave");
+        else if(custom) cls.push("holiday");
+        if(dateStr === today) cls.push("is-today");
+        if(dateStr === selectedDate) cls.push("is-selected");
+        cell.className = cls.join(" ");
+
+        var count = pendingCountFor(dateStr);
+        var hasSchedule = !!scheduleSet[dateStr];
+        var badges = "";
+        if(count || hasSchedule){
+          badges = '<div class="cal-badges">' +
+            (count ? '<span class="cal-count">' + count + '</span>' : "") +
+            (hasSchedule ? '<span class="cal-star">★</span>' : "") +
+            '</div>';
+        }
+        cell.innerHTML = '<span>' + dayNum + '</span>' + badges;
+        cell.onclick = function(dd){ return function(){ goToDate(dd); }; }(dateStr);
+        cell.oncontextmenu = function(dd){
+          return function(e){ e.preventDefault(); openLeaveCtxMenu(e.clientX, e.clientY, dd); };
+        }(dateStr);
+
+        cell.onmouseenter = function(dd){
+          return function(e){
+            var c2 = pendingCountFor(dd);
+            var sc = scheduleSet[dd] ? 1 : 0;
+            var cst = calMonthData.customHolidays[dd];
+            var pub = calMonthData.publicHolidays[dd];
+            var parts = [];
+            if(c2) parts.push("미완료 " + c2 + "건");
+            if(sc) parts.push("일정 있음");
+            if(cst && cst.type === "annual_leave") parts.push("연차");
+            else if(cst) parts.push(cst.name || "휴일");
+            if(pub) parts.push(pub);
+            if(!parts.length) return;
+            showTooltip(e.clientX, e.clientY, parts.join(" · "));
+          };
+        }(dateStr);
+        cell.onmousemove = function(e){ moveTooltip(e.clientX, e.clientY); };
+        cell.onmouseleave = hideTooltip;
+      }
+    }
+  }
+
+  document.getElementById("calPrev").addEventListener("click", async function(){
+    calMonth--; if(calMonth < 1){ calMonth = 12; calYear--; }
+    await loadCalendarMonth();
+  });
+  document.getElementById("calNext").addEventListener("click", async function(){
+    calMonth++; if(calMonth > 12){ calMonth = 1; calYear++; }
+    await loadCalendarMonth();
+  });
+
+  var tip = document.getElementById("calTooltip");
+  function showTooltip(x, y, text){ tip.textContent = text; tip.classList.add("show"); moveTooltip(x, y); }
+  function moveTooltip(x, y){ tip.style.left = (x + 14) + "px"; tip.style.top = (y + 16) + "px"; }
+  function hideTooltip(){ tip.classList.remove("show"); }
+
+  var ctx = document.getElementById("ctxMenu");
+  function openLeaveCtxMenu(x, y, dateStr){
+    var custom = calMonthData.customHolidays[dateStr];
+    var isLeave = custom && custom.type === "annual_leave";
+    ctx.innerHTML = '<button id="ctxToggleLeave">' + (isLeave ? dateStr + " 연차 해제" : dateStr + " 연차로 등록") + '</button>';
+    ctx.style.left = x + "px"; ctx.style.top = y + "px";
+    ctx.classList.add("show");
+    document.getElementById("ctxToggleLeave").addEventListener("click", async function(){
+      var res = await api().toggle_leave(dateStr);
+      if(res.error === "occupied"){ toast("이미 다른 종류로 등록된 날짜입니다. 설정 > 휴일/연차 관리에서 확인해 주세요."); }
+      else { toast(res.isLeave ? dateStr + "을(를) 연차로 등록했습니다." : dateStr + " 연차를 해제했습니다."); }
+      ctx.classList.remove("show");
+      await loadCalendarMonth();
+    });
+  }
+  document.addEventListener("click", function(e){ if(!ctx.contains(e.target)) ctx.classList.remove("show"); });
+
+  /* ---------------- 날짜 선택 모달 (범용: 이월/마감일/필터) ---------------- */
+  var pickModal = document.getElementById("pickModal");
+  function buildPickGridOnce(){
+    if(window.__pickGridBuilt) return;
+    window.__pickGridBuilt = true;
+    var container = document.getElementById("pickCalGrid");
+    WD.forEach(function(w){
+      var el = document.createElement("div");
+      el.className = "cal-wd";
+      el.textContent = w;
+      container.appendChild(el);
+    });
+    window.__pickDayButtons = [];
+    for(var r = 0; r < 6; r++){
+      var row = [];
+      for(var c = 0; c < 7; c++){
+        var cell = document.createElement("div");
+        cell.className = "cal-cell empty";
+        container.appendChild(cell);
+        row.push(cell);
+      }
+      window.__pickDayButtons.push(row);
+    }
+  }
+  function renderPickCal(){
+    buildPickGridOnce();
+    document.getElementById("pickCalLabel").textContent = pickCal.year + "년 " + pickCal.month + "월";
+    var lead = firstWeekday(pickCal.year, pickCal.month);
+    var total = daysInMonth(pickCal.year, pickCal.month);
+    for(var r = 0; r < 6; r++){
+      for(var c = 0; c < 7; c++){
+        var cell = window.__pickDayButtons[r][c];
+        var dayNum = r * 7 + c - lead + 1;
+        if(dayNum < 1 || dayNum > total){
+          cell.className = "cal-cell empty"; cell.innerHTML = ""; cell.onclick = null; continue;
+        }
+        var dateStr = iso(pickCal.year, pickCal.month, dayNum);
+        var cls = ["cal-cell"];
+        if(c === 0 || c === 6) cls.push("weekend");
+        if(dateStr === pickCal.highlight) cls.push("is-selected");
+        cell.className = cls.join(" ");
+        cell.innerHTML = "<span>" + dayNum + "</span>";
+        cell.onclick = function(dd){ return function(){ pickModal.classList.remove("show"); pickCal.onPick(dd); }; }(dateStr);
+      }
+    }
+  }
+  function openPickerModal(opts){
+    document.getElementById("pickModalTitle").textContent = opts.title;
+    document.getElementById("pickModalDesc").textContent = opts.desc;
+    var src = opts.initialDate || selectedDate;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(src)) src = selectedDate;
+    var base = parseIso(src);
+    pickCal.year = base.y; pickCal.month = base.m; pickCal.onPick = opts.onPick; pickCal.highlight = src;
+    renderPickCal();
+    pickModal.classList.add("show");
+  }
+  document.getElementById("pickCalPrev").addEventListener("click", function(){
+    pickCal.month--; if(pickCal.month < 1){ pickCal.month = 12; pickCal.year--; }
+    renderPickCal();
+  });
+  document.getElementById("pickCalNext").addEventListener("click", function(){
+    pickCal.month++; if(pickCal.month > 12){ pickCal.month = 1; pickCal.year++; }
+    renderPickCal();
+  });
+  document.getElementById("pickCancel").addEventListener("click", function(){ pickModal.classList.remove("show"); });
+  pickModal.addEventListener("click", function(e){ if(e.target === pickModal) pickModal.classList.remove("show"); });
+
+  document.getElementById("qaDuePick").addEventListener("click", function(){
+    var dueField = document.getElementById("qaDue");
+    openPickerModal({
+      title: "마감일 선택", desc: "이 항목의 마감일로 쓸 날짜를 달력에서 골라주세요.",
+      initialDate: dueField.value.trim() || selectedDate,
+      onPick: function(d){ dueField.value = d; }
+    });
+  });
+
+  /* ---------------- 날짜 네비게이션 ---------------- */
+  document.getElementById("prevDay").addEventListener("click", function(){ goToDate(addDays(selectedDate, -1)); });
+  document.getElementById("nextDay").addEventListener("click", function(){ goToDate(addDays(selectedDate, 1)); });
+  document.getElementById("gotoToday").addEventListener("click", function(){ goToDate(today); });
+
+  /* ============================================================
+     전체 조회/관리
+     ============================================================ */
+  var mgSort = { key: "date", dir: "desc" };
+  var mgSelected = new Set();
+  var lastMgCheckIndex = null;
+  var mgLastRows = [];
+
+  async function renderManageTable(){
+    var filters = {
+      from: document.getElementById("mgFrom").value.trim(),
+      to: document.getElementById("mgTo").value.trim(),
+      status: document.getElementById("mgStatus").value,
+      project: document.getElementById("mgProject").value,
+      category: document.getElementById("mgCategory").value,
+      keyword: document.getElementById("mgKeyword").value.trim(),
+    };
+    var rows = await api().search_tasks(filters);
+    rows.sort(function(a, b){
+      var ka = mgSortKey(a), kb = mgSortKey(b);
+      var cmp = ka < kb ? -1 : ka > kb ? 1 : 0;
+      return mgSort.dir === "asc" ? cmp : -cmp;
+    });
+    mgLastRows = rows;
+    renderManageRowsDom();
+  }
+
+  function renderManageRowsDom(){
+    var rows = mgLastRows;
+    var tbody = document.getElementById("mgTbody");
+    if(!rows.length){
+      tbody.innerHTML = '<tr class="mg-empty-row"><td colspan="9">조건에 맞는 항목이 없습니다.</td></tr>';
+      updateManageToolbar();
+      return;
+    }
+    tbody.innerHTML = rows.map(function(t){
+      return '<tr data-id="' + t.id + '" class="' + (mgSelected.has(t.id) ? "selected" : "") + '">' +
+        '<td><input type="checkbox" data-id="' + t.id + '" ' + (mgSelected.has(t.id) ? "checked" : "") + '></td>' +
+        '<td>' + t.date + '</td>' +
+        '<td>' + t.time + '</td>' +
+        '<td>' + escapeHtml(t.project || "") + '</td>' +
+        '<td>' + escapeHtml(t.category || "") + '</td>' +
+        '<td class="content-cell">' + escapeHtml(t.content) + '</td>' +
+        '<td><span class="pill-dot priority-dot-' + t.priority + '" style="display:inline-block; vertical-align:middle; margin-right:5px;"></span>' + t.priority + '</td>' +
+        '<td>' + (t.due || "-") + '</td>' +
+        '<td><span class="pill pill-status-' + t.status + '">' + t.status + '</span></td>' +
+        '</tr>';
+    }).join("");
+    tbody.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+      cb.addEventListener("change", function(){
+        if(cb.checked) mgSelected.add(cb.dataset.id); else mgSelected.delete(cb.dataset.id);
+        cb.closest("tr").classList.toggle("selected", cb.checked);
+        updateManageToolbar();
+      });
+      cb.addEventListener("click", function(e){
+        var idx = mgLastRows.findIndex(function(t){ return t.id === cb.dataset.id; });
+        if(e.shiftKey && lastMgCheckIndex !== null){
+          var lo = Math.min(lastMgCheckIndex, idx), hi = Math.max(lastMgCheckIndex, idx);
+          var shouldCheck = cb.checked;
+          for(var i = lo; i <= hi; i++){
+            if(shouldCheck) mgSelected.add(mgLastRows[i].id); else mgSelected.delete(mgLastRows[i].id);
+          }
+          renderManageRowsDom();
+          updateManageToolbar();
+        }
+        lastMgCheckIndex = idx;
+      });
+    });
+    updateManageToolbar();
+  }
+  function updateManageToolbar(){
+    var has = mgSelected.size > 0;
+    ["mgActDone", "mgActHold", "mgActProgress", "mgActDelete"].forEach(function(id){
+      document.getElementById(id).disabled = !has;
+    });
+  }
+  function mgSortKey(t){
+    switch(mgSort.key){
+      case "date": return t.date + " " + t.time;
+      case "time": return t.time;
+      case "project": return t.project || "";
+      case "category": return t.category || "";
+      case "content": return t.content;
+      case "priority": return { "상": 0, "중": 1, "하": 2 }[t.priority];
+      case "due": return t.due || "9999-99-99";
+      case "status": return t.status;
+      default: return "";
+    }
+  }
+  function updateSortHeaderLabels(){
+    document.querySelectorAll("#mgTable th[data-sort]").forEach(function(th){
+      var base = th.textContent.replace(/\s*[▲▼]\s*$/, "");
+      var isActive = th.dataset.sort === mgSort.key;
+      th.classList.toggle("sorted", isActive);
+      th.textContent = base + (isActive ? (mgSort.dir === "asc" ? " ▲" : " ▼") : "");
+    });
+  }
+  document.querySelectorAll("#mgTable th[data-sort]").forEach(function(th){
+    th.addEventListener("click", async function(){
+      var key = th.dataset.sort;
+      if(mgSort.key === key){ mgSort.dir = mgSort.dir === "asc" ? "desc" : "asc"; }
+      else { mgSort.key = key; mgSort.dir = "asc"; }
+      updateSortHeaderLabels();
+      await renderManageTable();
+    });
+  });
+  document.getElementById("mgSearch").addEventListener("click", renderManageTable);
+  document.getElementById("mgKeyword").addEventListener("keydown", function(e){ if(e.key === "Enter") renderManageTable(); });
+  document.getElementById("mgFromPick").addEventListener("click", function(){
+    var f = document.getElementById("mgFrom");
+    openPickerModal({ title: "시작일 선택", desc: "조회 시작일을 달력에서 골라주세요.", initialDate: f.value.trim() || selectedDate,
+      onPick: function(d){ f.value = d; renderManageTable(); } });
+  });
+  document.getElementById("mgToPick").addEventListener("click", function(){
+    var f = document.getElementById("mgTo");
+    openPickerModal({ title: "종료일 선택", desc: "조회 종료일을 달력에서 골라주세요.", initialDate: f.value.trim() || selectedDate,
+      onPick: function(d){ f.value = d; renderManageTable(); } });
+  });
+
+  async function mgSetStatus(status, label){
+    var ids = Array.from(mgSelected);
+    if(!ids.length) return;
+    var prev = await api().set_status(ids, status);
+    pushUndo("상태 변경", function(){ return api().undo_set_status(prev); }, function(){ return api().set_status(ids, status); });
+    mgSelected.clear();
+    await renderManageTable();
+    toast(label);
+  }
+  document.getElementById("mgActDone").addEventListener("click", function(){ mgSetStatus("완료", "완료 처리했습니다."); });
+  document.getElementById("mgActHold").addEventListener("click", function(){ mgSetStatus("보류", "보류로 변경했습니다."); });
+  document.getElementById("mgActProgress").addEventListener("click", function(){ mgSetStatus("진행중", "진행중으로 변경했습니다."); });
+
+  async function mgDeleteSelected(){
+    var ids = Array.from(mgSelected);
+    if(!ids.length) return;
+    if(!confirm("선택한 항목을 삭제하시겠습니까?")) return;
+    var rows = await api().delete_tasks(ids);
+    pushUndo("항목 삭제", function(){ return api().restore_tasks(rows); }, function(){ return api().delete_tasks(ids); });
+    var n = mgSelected.size;
+    mgSelected.clear();
+    await renderManageTable();
+    toast(n + "건을 삭제했습니다.");
+  }
+  document.getElementById("mgActDelete").addEventListener("click", mgDeleteSelected);
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Delete") return;
+    if(currentTab === "manage" && mgSelected.size) mgDeleteSelected();
+    if(currentTab === "today" && selectedIds.size) document.getElementById("actDelete").click();
+  });
+
+  function mgRowsAsTextLines(){
+    var from = document.getElementById("mgFrom").value.trim() || "전체";
+    var to = document.getElementById("mgTo").value.trim() || "전체";
+    var lines = ["■ 업무내역 (" + from + " ~ " + to + ")", ""];
+    mgLastRows.forEach(function(t){
+      var projStr = t.project ? "[" + t.project + "]" : "";
+      var catStr = t.category ? "(" + t.category + ") " : "";
+      var dueStr = t.due ? " 마감:" + t.due : "";
+      lines.push("- " + t.date + " " + t.time + " " + projStr + " " + catStr + t.content +
+        " (우선순위:" + t.priority + ", 상태:" + t.status + ")" + dueStr);
+    });
+    return lines;
+  }
+  document.getElementById("mgExportText").addEventListener("click", async function(){
+    if(!mgLastRows.length){ toast("내보낼 항목이 없습니다."); return; }
+    var res = await api().export_text_file(mgRowsAsTextLines().join("\n"), "업무내역_" + today + ".txt");
+    if(res.ok) toast("텍스트 파일로 저장했습니다.\n" + res.path);
+    else if(!res.cancelled) toast("저장에 실패했습니다.");
+  });
+  document.getElementById("mgExportExcel").addEventListener("click", async function(){
+    if(!mgLastRows.length){ toast("내보낼 항목이 없습니다."); return; }
+    var headers = ["날짜", "시간", "프로젝트명", "업무종류", "내용", "우선순위", "마감일", "상태"];
+    var rows = mgLastRows.map(function(t){ return [t.date, t.time, t.project, t.category, t.content, t.priority, t.due || "", t.status]; });
+    var res = await api().export_excel_file(headers, rows, "업무내역_" + today + ".xlsx");
+    if(res.ok) toast("엑셀 파일로 저장했습니다.\n" + res.path);
+    else if(res.error === "openpyxl_missing") toast("엑셀 내보내기를 위해 openpyxl 설치가 필요합니다.");
+    else if(!res.cancelled) toast("저장에 실패했습니다.");
+  });
+  document.getElementById("mgExportPdf").addEventListener("click", function(){
+    toast("PDF로 내보내기는 추후 업데이트에서 지원될 예정입니다.");
+  });
+  document.getElementById("mgExportPpt").addEventListener("click", function(){
+    toast("PPT로 내보내기는 추후 업데이트에서 지원될 예정입니다.");
+  });
+
+  /* ============================================================
+     주간 리포트
+     ============================================================ */
+  function mondayOf(dateStr){
+    var p = parseIso(dateStr);
+    var d = new Date(p.y, p.m - 1, p.d);
+    var day = d.getDay();
+    var diff = (day === 0 ? -6 : 1) - day;
+    d.setDate(d.getDate() + diff);
+    return iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function isoWeekOf(dateStr){
+    var p = parseIso(dateStr);
+    var date = new Date(Date.UTC(p.y, p.m - 1, p.d));
+    var dayNum = date.getUTCDay() || 7;
+    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+    var yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+    var weekNo = Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
+    return { year: date.getUTCFullYear(), week: weekNo };
+  }
+  var repWeekStart = mondayOf(today);
+
+  function renderReportLabel(){
+    var end = addDays(repWeekStart, 6);
+    var wk = isoWeekOf(repWeekStart);
+    document.getElementById("repWeekLabel").textContent = repWeekStart + " ~ " + end + " (" + wk.year + "년 " + wk.week + "주차)";
+  }
+  function clearReportText(){ document.getElementById("repText").value = ""; }
+  document.getElementById("repPrev").addEventListener("click", function(){ repWeekStart = addDays(repWeekStart, -7); renderReportLabel(); clearReportText(); });
+  document.getElementById("repNext").addEventListener("click", function(){ repWeekStart = addDays(repWeekStart, 7); renderReportLabel(); clearReportText(); });
+  document.getElementById("repThisWeek").addEventListener("click", function(){ repWeekStart = mondayOf(today); renderReportLabel(); clearReportText(); });
+
+  document.getElementById("repGenerate").addEventListener("click", async function(){
+    var end = addDays(repWeekStart, 6);
+    var projectFilter = document.getElementById("repProject").value;
+    var data = await api().get_report_data(repWeekStart, end, projectFilter);
+
+    var byProject = {};
+    data.completed.forEach(function(t){
+      var key = t.project || "미지정";
+      (byProject[key] = byProject[key] || []).push(t);
+    });
+    var wk = isoWeekOf(repWeekStart);
+    var lines = ["■ 주간 업무 리포트 (" + repWeekStart + " ~ " + end + ", " + wk.year + "년 " + wk.week + "주차)", ""];
+    var keys = Object.keys(byProject);
+    if(keys.length){
+      keys.sort().forEach(function(p){
+        lines.push("[" + p + "]");
+        byProject[p].sort(function(a, b){ return a.completedAt < b.completedAt ? -1 : 1; });
+        byProject[p].forEach(function(t){
+          lines.push("- " + t.completedAt.slice(0, 10) + " " + (t.category ? "(" + t.category + ") " : "") + t.content);
+        });
+        lines.push("");
+      });
+    } else {
+      lines.push("(이번 주 완료된 항목 없음)", "");
+    }
+    lines.push("■ 진행중 / 보류 할일 (현재 기준)");
+    if(data.ongoing.length){
+      data.ongoing.forEach(function(t){
+        lines.push("- [" + (t.project || "미지정") + "] " + t.content +
+          " (우선순위: " + t.priority + ", 상태: " + t.status + ", 마감: " + (t.due || "-") + ")");
+      });
+    } else {
+      lines.push("- 없음");
+    }
+    document.getElementById("repText").value = lines.join("\n");
+    toast("리포트를 생성했습니다.");
+  });
+
+  document.getElementById("repCopy").addEventListener("click", function(){
+    var text = document.getElementById("repText").value.trim();
+    if(!text){ toast("먼저 '리포트 생성' 버튼을 눌러주세요."); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("클립보드에 복사되었습니다."); })
+        .catch(function(){ toast("클립보드 복사에 실패했습니다."); });
+    } else { toast("클립보드 복사가 지원되지 않는 환경입니다."); }
+  });
+  document.getElementById("repSave").addEventListener("click", async function(){
+    var text = document.getElementById("repText").value.trim();
+    if(!text){ toast("먼저 '리포트 생성' 버튼을 눌러주세요."); return; }
+    var wk = isoWeekOf(repWeekStart);
+    var res = await api().export_text_file(text, "주간리포트_" + repWeekStart + ".txt");
+    if(res.ok) toast("텍스트 파일로 저장했습니다.\n" + res.path);
+    else if(!res.cancelled) toast("저장에 실패했습니다.");
+  });
+  function repRequireText(handler){
+    return function(){
+      var text = document.getElementById("repText").value.trim();
+      if(!text){ toast("먼저 '리포트 생성' 버튼을 눌러주세요."); return; }
+      handler();
+    };
+  }
+  document.getElementById("repExportPdf").addEventListener("click", repRequireText(function(){
+    toast("PDF로 내보내기는 추후 업데이트에서 지원될 예정입니다.");
+  }));
+  document.getElementById("repExportPpt").addEventListener("click", repRequireText(function(){
+    toast("PPT로 내보내기는 추후 업데이트에서 지원될 예정입니다.");
+  }));
+  document.getElementById("repExportExcel").addEventListener("click", repRequireText(function(){
+    toast("엑셀로 내보내기는 추후 업데이트에서 지원될 예정입니다.");
+  }));
+
+  function repFind(direction){
+    var ta = document.getElementById("repText");
+    var keyword = document.getElementById("repFindInput").value;
+    var status = document.getElementById("repFindStatus");
+    if(!keyword){ status.textContent = ""; return; }
+    var text = ta.value;
+    if(!text){ status.textContent = "리포트가 비어있습니다"; return; }
+    var lowerText = text.toLowerCase(), lowerKw = keyword.toLowerCase();
+    var idx;
+    if(direction === "next"){
+      idx = lowerText.indexOf(lowerKw, ta.selectionEnd || 0);
+      if(idx === -1) idx = lowerText.indexOf(lowerKw, 0);
+    } else {
+      var searchFrom = Math.max(0, (ta.selectionStart || 0) - 1);
+      idx = lowerText.lastIndexOf(lowerKw, searchFrom - 1);
+      if(idx === -1) idx = lowerText.lastIndexOf(lowerKw);
+    }
+    if(idx === -1){ status.textContent = "일치하는 항목 없음"; return; }
+    ta.focus();
+    ta.setSelectionRange(idx, idx + keyword.length);
+    var count = 0, pos = 0, found;
+    while((found = lowerText.indexOf(lowerKw, pos)) !== -1){ count++; pos = found + lowerKw.length; }
+    status.textContent = count + "건 일치";
+  }
+  document.getElementById("repFindNext").addEventListener("click", function(){ repFind("next"); });
+  document.getElementById("repFindPrev").addEventListener("click", function(){ repFind("prev"); });
+  document.getElementById("repFindInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); repFind(e.shiftKey ? "prev" : "next"); }
+  });
+  document.getElementById("repFindInput").addEventListener("input", function(){
+    document.getElementById("repFindStatus").textContent = "";
+  });
+
+  /* ============================================================
+     설정
+     ============================================================ */
+  var setSelectedProject = null;
+  var setSelectedCategory = null;
+  var recEditingId = null;
+
+  async function refreshSettingsTab(){
+    await Promise.all([
+      refreshSetProjectList(), refreshSetCategoryList(), refreshRecurringList(),
+      refreshHolidayList(), refreshAppInfo(), refreshRepairList(), refreshMovedList(),
+    ]);
+  }
+
+  /* ---- 날짜 정리 (이월 오류 복구) ---- */
+  async function refreshRepairList(){
+    var wrap = document.getElementById("repairList");
+    var res = await api().preview_future_tasks();
+    var groups = res.groups || [];
+    if(!groups.length){
+      wrap.innerHTML = '<div class="mini-item"><span class="body meta">오늘 이후 날짜에 남아있는 미완료 항목이 없습니다.</span></div>';
+      return;
+    }
+    wrap.innerHTML = groups.map(function(g){
+      return '<div class="mini-item"><div class="body">' +
+        '<div class="title">' + g.date + '</div>' +
+        '<div class="meta">미완료 ' + g.count + '건</div>' +
+        '</div><button class="btn btn-sm btn-tone-accent repair-btn" data-date="' + g.date + '">오늘로 되돌리기</button></div>';
+    }).join("");
+    wrap.querySelectorAll(".repair-btn").forEach(function(btn){
+      btn.addEventListener("click", async function(){
+        var d = btn.dataset.date;
+        if(!confirm("'" + d + "' 날짜의 미완료 항목을 오늘로 되돌립니다.\n(완료된 항목은 그대로 유지되며, Ctrl+Z로 되돌릴 수 있습니다)\n계속하시겠습니까?")) return;
+        var r = await api().pull_future_tasks_to_today(d);
+        if(!r.count){ toast("되돌릴 항목이 없습니다."); return; }
+        var prev = r.prev;
+        pushUndo("날짜 정리",
+          function(){ return api().restore_task_dates(prev); },
+          function(){ return api().pull_future_tasks_to_today(d); });
+        await refreshRepairList();
+        await renderAll();
+        toast(r.count + "건을 오늘로 되돌렸습니다.");
+      });
+    });
+  }
+  async function refreshMovedList(){
+    var wrap = document.getElementById("movedList");
+    var items = await api().preview_moved_tasks();
+    if(!items.length){
+      wrap.innerHTML = '<div class="mini-item"><span class="body meta">등록일이 어긋난 미완료 항목이 없습니다.</span></div>';
+      return;
+    }
+    wrap.innerHTML = items.map(function(it){
+      return '<div class="mini-item"><div class="body">' +
+        '<div class="title">' + escapeHtml(it.content) + '</div>' +
+        '<div class="meta">' + escapeHtml(it.project) + ' · 현재 ' + it.regDate + ' → 원래 ' + it.createdDate + '</div>' +
+        '</div><button class="btn btn-sm btn-ghost moved-btn" data-id="' + it.id + '">되돌리기</button></div>';
+    }).join("");
+    wrap.querySelectorAll(".moved-btn").forEach(function(btn){
+      btn.addEventListener("click", async function(){
+        var r = await api().restore_to_created_dates([btn.dataset.id]);
+        if(!r.count){ toast("되돌릴 항목이 없습니다."); return; }
+        var prev = r.prev;
+        pushUndo("만든 날짜로 되돌리기", function(){ return api().restore_task_dates(prev); });
+        await refreshMovedList();
+        await renderAll();
+        toast("원래 만든 날짜로 되돌렸습니다.");
+      });
+    });
+  }
+  document.getElementById("restoreAllCreated").addEventListener("click", async function(){
+    var items = await api().preview_moved_tasks();
+    if(!items.length){ toast("되돌릴 항목이 없습니다."); return; }
+    if(!confirm(items.length + "건을 각각 처음 만든 날짜로 되돌립니다.\n(완료된 항목은 건드리지 않으며, Ctrl+Z로 되돌릴 수 있습니다)\n계속하시겠습니까?")) return;
+    var r = await api().restore_to_created_dates();
+    var prev = r.prev;
+    pushUndo("만든 날짜로 되돌리기", function(){ return api().restore_task_dates(prev); });
+    await refreshMovedList();
+    await renderAll();
+    toast(r.count + "건을 만든 날짜로 되돌렸습니다.");
+  });
+  document.getElementById("repairRefresh").addEventListener("click", async function(){
+    await refreshRepairList();
+    await refreshMovedList();
+  });
+
+  async function refreshSetProjectList(){
+    var projects = await api().get_projects();
+    var wrap = document.getElementById("setProjectList");
+    wrap.innerHTML = projects.map(function(p){
+      return '<div class="mini-item editable' + (p === setSelectedProject ? " is-editing" : "") + '" data-name="' + escapeHtml(p) + '">' +
+        '<div class="body"><div class="title">' + escapeHtml(p) + '</div></div></div>';
+    }).join("");
+    wrap.querySelectorAll(".mini-item").forEach(function(el){
+      el.addEventListener("click", function(){
+        setSelectedProject = el.dataset.name;
+        document.getElementById("setProjectInput").value = setSelectedProject;
+        refreshSetProjectList();
+      });
+    });
+  }
+  document.getElementById("setProjectAdd").addEventListener("click", async function(){
+    var name = document.getElementById("setProjectInput").value.trim();
+    if(!name) return;
+    var ok = await api().add_project(name);
+    if(!ok){ toast("이미 존재하는 프로젝트명입니다."); return; }
+    document.getElementById("setProjectInput").value = "";
+    await refreshSetProjectList();
+    await refreshProjectChoices();
+    toast("프로젝트를 추가했습니다.");
+  });
+  document.getElementById("setProjectRename").addEventListener("click", async function(){
+    if(!setSelectedProject){ toast("이름을 바꿀 프로젝트를 목록에서 선택해 주세요."); return; }
+    var newName = document.getElementById("setProjectInput").value.trim();
+    if(!newName || newName === setSelectedProject) return;
+    if(!confirm("'" + setSelectedProject + "'을(를) '" + newName + "'(으)로 바꾸면 이미 기록된 모든 항목의 프로젝트명도 함께 바뀝니다. 계속하시겠습니까?")) return;
+    var res = await api().rename_project(setSelectedProject, newName);
+    if(!res.ok) return;
+    var oldName = setSelectedProject;
+    pushUndo("프로젝트명 이름변경",
+      function(){ return api().undo_rename_project(res.taskIds, res.recIds, oldName, newName, res.merging); },
+      function(){ return api().rename_project(oldName, newName); });
+    setSelectedProject = null;
+    document.getElementById("setProjectInput").value = "";
+    await refreshSetProjectList();
+    await refreshProjectChoices();
+    toast("프로젝트명을 변경했습니다.");
+  });
+  document.getElementById("setProjectDelete").addEventListener("click", async function(){
+    if(!setSelectedProject){ toast("삭제할 프로젝트를 선택해 주세요."); return; }
+    if(!confirm("'" + setSelectedProject + "' 프로젝트를 목록에서 삭제하시겠습니까?\n(이미 기록된 항목의 프로젝트명은 그대로 유지됩니다)")) return;
+    await api().delete_project(setSelectedProject);
+    setSelectedProject = null;
+    document.getElementById("setProjectInput").value = "";
+    await refreshSetProjectList();
+    await refreshProjectChoices();
+    toast("프로젝트를 삭제했습니다.");
+  });
+
+  async function refreshSetCategoryList(){
+    var cats = await api().get_categories();
+    var wrap = document.getElementById("setCategoryList");
+    wrap.innerHTML = cats.map(function(c){
+      return '<div class="mini-item editable' + (c === setSelectedCategory ? " is-editing" : "") + '" data-name="' + escapeHtml(c) + '">' +
+        '<div class="body"><div class="title">' + escapeHtml(c) + '</div></div></div>';
+    }).join("");
+    wrap.querySelectorAll(".mini-item").forEach(function(el){
+      el.addEventListener("click", function(){
+        setSelectedCategory = el.dataset.name;
+        document.getElementById("setCategoryInput").value = setSelectedCategory;
+        refreshSetCategoryList();
+      });
+    });
+  }
+  document.getElementById("setCategoryRename").addEventListener("click", async function(){
+    if(!setSelectedCategory){ toast("이름을 바꿀 업무종류를 목록에서 선택해 주세요."); return; }
+    var newName = document.getElementById("setCategoryInput").value.trim();
+    if(!newName || newName === setSelectedCategory) return;
+    var res = await api().rename_category(setSelectedCategory, newName);
+    if(!res.ok) return;
+    var oldName = setSelectedCategory;
+    pushUndo("업무종류 이름변경",
+      function(){ return api().undo_category_change(res.taskIds, res.recIds, oldName); },
+      function(){ return api().rename_category(oldName, newName); });
+    setSelectedCategory = null;
+    document.getElementById("setCategoryInput").value = "";
+    await refreshSetCategoryList();
+    await refreshProjectChoices();
+    toast("업무종류 이름을 변경했습니다.");
+  });
+  document.getElementById("setCategoryDelete").addEventListener("click", async function(){
+    if(!setSelectedCategory){ toast("삭제할 업무종류를 선택해 주세요."); return; }
+    if(!confirm("'" + setSelectedCategory + "' 업무종류를 삭제하시겠습니까?\n항목 자체는 삭제되지 않고 업무종류만 비워집니다.")) return;
+    var name = setSelectedCategory;
+    var res = await api().delete_category(name);
+    pushUndo("업무종류 삭제",
+      function(){ return api().undo_category_change(res.taskIds, res.recIds, name); },
+      function(){ return api().delete_category(name); });
+    setSelectedCategory = null;
+    document.getElementById("setCategoryInput").value = "";
+    await refreshSetCategoryList();
+    await refreshProjectChoices();
+    toast("업무종류를 삭제했습니다.");
+  });
+
+  async function refreshRecurringList(){
+    var list = await api().get_daily_recurring();
+    var wrap = document.getElementById("setRecurringList");
+    if(!list.length){
+      wrap.innerHTML = '<div class="mini-item"><span class="body meta">등록된 반복 업무가 없습니다.</span></div>';
+      return;
+    }
+    wrap.innerHTML = list.map(function(r){
+      return '<div class="mini-item editable' + (r.id === recEditingId ? " is-editing" : "") + '" data-id="' + r.id + '">' +
+        '<div class="body rec-edit-target" data-id="' + r.id + '">' +
+          '<div class="title">' + escapeHtml(r.project) + (r.category ? " · " + escapeHtml(r.category) : "") + ' — ' + escapeHtml(r.content) + '</div>' +
+          '<div class="meta">우선순위 ' + r.priority + ' · ' + (r.active ? "사용" : "중지") + '</div>' +
+        '</div>' +
+        '<button class="btn btn-sm btn-ghost rec-toggle" data-id="' + r.id + '" data-active="' + (r.active ? "1" : "0") + '">' + (r.active ? "중지" : "사용") + '</button>' +
+        '<button class="mini-del rec-del" data-id="' + r.id + '" title="삭제">×</button>' +
+        '</div>';
+    }).join("");
+    wrap.querySelectorAll(".rec-edit-target").forEach(function(el){
+      el.addEventListener("click", function(){ beginRecurringEdit(el.dataset.id, list); });
+    });
+    wrap.querySelectorAll(".rec-toggle").forEach(function(btn){
+      btn.addEventListener("click", async function(e){
+        e.stopPropagation();
+        await api().toggle_daily_recurring_active(btn.dataset.id, btn.dataset.active !== "1");
+        await refreshRecurringList();
+      });
+    });
+    wrap.querySelectorAll(".rec-del").forEach(function(btn){
+      btn.addEventListener("click", async function(e){
+        e.stopPropagation();
+        if(!confirm("선택한 반복 업무를 삭제하시겠습니까?")) return;
+        await api().delete_daily_recurring(btn.dataset.id);
+        if(recEditingId === btn.dataset.id) clearRecurringForm();
+        await refreshRecurringList();
+      });
+    });
+  }
+  function beginRecurringEdit(id, list){
+    var r = list.find(function(x){ return x.id === id; });
+    if(!r) return;
+    recEditingId = id;
+    document.getElementById("recProject").value = r.project;
+    document.getElementById("recCategory").value = r.category;
+    document.getElementById("recPriority").value = r.priority;
+    document.getElementById("recContent").value = r.content;
+    document.getElementById("recSave").disabled = false;
+    refreshRecurringList();
+  }
+  function clearRecurringForm(){
+    recEditingId = null;
+    document.getElementById("recContent").value = "";
+    document.getElementById("recSave").disabled = true;
+    refreshRecurringList();
+  }
+  document.getElementById("recAdd").addEventListener("click", async function(){
+    var payload = {
+      project: document.getElementById("recProject").value.trim(),
+      category: document.getElementById("recCategory").value.trim(),
+      priority: document.getElementById("recPriority").value,
+      content: document.getElementById("recContent").value.trim(),
+    };
+    if(!payload.content){ toast("내용을 입력해 주세요."); return; }
+    await api().add_daily_recurring(payload);
+    document.getElementById("recContent").value = "";
+    await refreshRecurringList();
+    await refreshProjectChoices();
+    toast("반복 업무를 추가했습니다.");
+  });
+  document.getElementById("recSave").addEventListener("click", async function(){
+    if(!recEditingId) return;
+    var payload = {
+      project: document.getElementById("recProject").value.trim(),
+      category: document.getElementById("recCategory").value.trim(),
+      priority: document.getElementById("recPriority").value,
+      content: document.getElementById("recContent").value.trim(),
+    };
+    if(!payload.content){ toast("내용을 입력해 주세요."); return; }
+    await api().update_daily_recurring(recEditingId, payload);
+    clearRecurringForm();
+    await refreshProjectChoices();
+    toast("반복 업무를 수정했습니다.");
+  });
+  document.getElementById("recClear").addEventListener("click", clearRecurringForm);
+  document.getElementById("recApplyNow").addEventListener("click", async function(){
+    await api().apply_daily_recurring_now(selectedDate);
+    toast(selectedDate + " 날짜에 반복 업무를 적용했습니다.");
+    if(currentTab === "today") await renderAll();
+  });
+
+  async function refreshHolidayList(){
+    var list = await api().get_all_holidays();
+    var TYPE_LABEL = { annual_leave: "연차", custom: "기타 휴일" };
+    var wrap = document.getElementById("setHolidayList");
+    if(!list.length){
+      wrap.innerHTML = '<div class="mini-item"><span class="body meta">등록된 휴일/연차가 없습니다.</span></div>';
+      return;
+    }
+    wrap.innerHTML = list.map(function(h){
+      return '<div class="mini-item" data-id="' + h.id + '">' +
+        '<div class="body"><div class="title">' + h.date + '  ' + escapeHtml(h.name || "") + '</div>' +
+        '<div class="meta">' + (TYPE_LABEL[h.type] || h.type) + '</div></div>' +
+        '<button class="mini-del hol-del" data-id="' + h.id + '" title="삭제">×</button></div>';
+    }).join("");
+    wrap.querySelectorAll(".hol-del").forEach(function(btn){
+      btn.addEventListener("click", async function(){
+        await api().delete_holiday(btn.dataset.id);
+        await refreshHolidayList();
+        await loadCalendarMonth();
+        toast("삭제했습니다.");
+      });
+    });
+  }
+  document.getElementById("holAdd").addEventListener("click", async function(){
+    var date = document.getElementById("holDate").value.trim();
+    var name = document.getElementById("holName").value.trim();
+    var type = document.getElementById("holType").value;
+    var res = await api().add_holiday(date, name, type);
+    if(!res.ok){ toast(res.error === "bad_date" ? "날짜 형식을 확인해 주세요." : "이미 등록된 날짜이거나 입력값을 확인해 주세요."); return; }
+    document.getElementById("holDate").value = "";
+    document.getElementById("holName").value = "";
+    await refreshHolidayList();
+    await loadCalendarMonth();
+    toast("휴일/연차를 등록했습니다.");
+  });
+
+  async function refreshAppInfo(){
+    var info = await api().get_app_info();
+    document.getElementById("appInfoText").innerHTML =
+      "버전: " + info.version + "<br>데이터 저장 위치:<br>" + escapeHtml(info.dbPath);
+  }
+  document.getElementById("backupBtn").addEventListener("click", async function(){
+    var res = await api().backup_data();
+    if(res.ok) toast("백업 파일을 저장했습니다.\n" + res.path);
+    else if(res.error === "no_data") toast("아직 저장된 데이터가 없습니다.");
+    else if(!res.cancelled) toast("백업에 실패했습니다.");
+  });
+
+  /* ---------------- 초기화 ---------------- */
+  async function init(){
+    var p = parseIso(selectedDate);
+    calYear = p.y; calMonth = p.m;
+    await refreshProjectChoices();
+    await renderAll();
+  }
+
+  window.addEventListener("error", function(e){
+    toast("오류가 발생했습니다: " + e.message);
+  });
+  // 비동기(async) 함수 안에서 발생한 오류는 위 "error" 이벤트로 잡히지 않고 조용히 묻히기 때문에
+  // (버튼을 눌러도 "아무 반응 없음"처럼 보이는 원인), 별도로 unhandledrejection도 잡아서 알려준다.
+  window.addEventListener("unhandledrejection", function(e){
+    var msg = (e.reason && (e.reason.message || e.reason)) || "알 수 없는 오류";
+    toast("오류가 발생했습니다: " + msg);
+    console.error(e.reason);
+  });
+
+  // pywebview는 API 준비가 끝나면 pywebviewready를 쏴주는 게 정석이지만, 백엔드/타이밍에 따라
+  // 이 이벤트가 안 오는 경우가 있어 window.pywebview.api 존재 여부를 짧은 간격으로도 함께 확인한다
+  // (이벤트든 폴링이든 먼저 감지되는 쪽으로 딱 한 번만 시작한다).
+  var appStarted = false;
+  function startAppOnce(){
+    if(appStarted) return;
+    appStarted = true;
+    init().catch(function(err){
+      console.error(err);
+      toast("초기화에 실패했습니다: " + (err && err.message || err));
+    });
+  }
+  window.addEventListener("pywebviewready", startAppOnce);
+  var readyPoll = setInterval(function(){
+    if(window.pywebview && window.pywebview.api){
+      clearInterval(readyPoll);
+      startAppOnce();
+    }
+  }, 100);
+  // 혹시 pywebview 없이(예: 그냥 브라우저로) 이 파일을 열었을 경우를 대비한 안내 문구
+  setTimeout(function(){
+    if(!appStarted){
+      clearInterval(readyPoll);
+      document.body.innerHTML = '<div style="padding:60px; text-align:center; font-family:sans-serif;">' +
+        '이 화면은 pywebview 앱 안에서만 동작합니다 (main.py로 실행해 주세요).</div>';
+    }
+  }, 8000);
+})();
+</script>
