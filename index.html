@@ -31,7 +31,10 @@
   .card h2{font-size:.9rem;color:var(--accent-dark);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
   /* 요약 */
   .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .sum-item{background:var(--accent-soft);border-radius:10px;padding:10px}
+  .sum-item{background:var(--accent-soft);border-radius:10px;padding:10px;position:relative;cursor:pointer;transition:background .15s,transform .1s;-webkit-tap-highlight-color:transparent}
+  .sum-item:hover{background:#e2d8fb}
+  .sum-item:active{transform:scale(.97)}
+  .sum-item::after{content:'›';position:absolute;top:8px;right:10px;color:var(--accent-dark);opacity:.4;font-size:1rem;font-weight:700}
   .sum-item .lbl{font-size:.68rem;color:var(--accent-dark);opacity:.8}
   .sum-item .val{font-size:1.02rem;font-weight:700;margin-top:2px}
   .pos{color:var(--red)} .neg{color:var(--blue)}
@@ -83,7 +86,22 @@
   .year-row:last-child{border-bottom:none}
   .year-row .yr{font-weight:700;color:var(--accent-dark)}
   .year-row .detail{color:var(--sub);font-size:.76rem;text-align:right;line-height:1.5}
-  @media(min-width:560px){.summary{grid-template-columns:repeat(4,1fr)}.h-grid{grid-template-columns:repeat(4,1fr)}}
+  /* 대시보드 총합 항목 상세보기 모달 */
+  .detail-overlay{position:fixed;inset:0;background:rgba(28,36,34,.45);z-index:55;display:none;align-items:flex-end;justify-content:center}
+  .detail-box{background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px 22px;max-width:480px;width:100%;max-height:78vh;overflow-y:auto;box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+  .detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:var(--card);padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .detail-head h3{font-size:1rem;color:var(--accent-dark)}
+  .detail-close{background:none;border:none;color:var(--sub);font-size:1.1rem;padding:4px 8px;border-radius:8px}
+  .detail-close:active{background:var(--bg)}
+  .detail-total{font-size:.8rem;color:var(--sub);padding-bottom:8px;margin-bottom:6px;border-bottom:1px dashed var(--line)}
+  .detail-total b{color:var(--text);font-size:1.05rem}
+  .detail-cat{font-size:.78rem;font-weight:700;color:var(--accent-dark);margin:12px 0 4px}
+  .detail-cat:first-child{margin-top:0}
+  .detail-row{padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
+  .detail-row:last-child{border-bottom:none}
+  .detail-row-main{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+  .detail-row-sub{color:var(--sub);font-size:.72rem;margin-top:2px}
+  @media(min-width:560px){.summary{grid-template-columns:repeat(4,1fr)}.h-grid{grid-template-columns:repeat(4,1fr)}.detail-overlay{align-items:center;padding:20px}.detail-box{border-radius:16px;max-height:70vh}}
 </style>
 </head>
 <body>
@@ -110,14 +128,14 @@
 <!-- 1. 요약 -->
 <div class="card">
   <div class="summary">
-    <div class="sum-item"><div class="lbl">총 평가금액</div><div class="val" id="sumValue">0원</div></div>
-    <div class="sum-item"><div class="lbl">예금 총합</div><div class="val" id="sumDeposit">0원</div></div>
-    <div class="sum-item"><div class="lbl">적금 총합</div><div class="val" id="sumInstallment">0원</div></div>
-    <div class="sum-item"><div class="lbl">부동산 총합</div><div class="val" id="sumRealEstate">0원</div></div>
-    <div class="sum-item"><div class="lbl">기타 총합</div><div class="val" id="sumOther">0원</div></div>
-    <div class="sum-item"><div class="lbl">예상 만기 총합</div><div class="val" id="sumMaturity">0원</div></div>
-    <div class="sum-item"><div class="lbl">수익률</div><div class="val" id="sumRate">0%</div></div>
-    <div class="sum-item"><div class="lbl">자산 수</div><div class="val" id="sumCount">0</div></div>
+    <div class="sum-item" id="tileValue"><div class="lbl">총 평가금액</div><div class="val" id="sumValue">0원</div></div>
+    <div class="sum-item" id="tileDeposit"><div class="lbl">예금 총합</div><div class="val" id="sumDeposit">0원</div></div>
+    <div class="sum-item" id="tileInstallment"><div class="lbl">적금 총합</div><div class="val" id="sumInstallment">0원</div></div>
+    <div class="sum-item" id="tileRealEstate"><div class="lbl">부동산 총합</div><div class="val" id="sumRealEstate">0원</div></div>
+    <div class="sum-item" id="tileOther"><div class="lbl">기타 총합</div><div class="val" id="sumOther">0원</div></div>
+    <div class="sum-item" id="tileMaturity"><div class="lbl">예상 만기 총합</div><div class="val" id="sumMaturity">0원</div></div>
+    <div class="sum-item" id="tileRate"><div class="lbl">수익률</div><div class="val" id="sumRate">0%</div></div>
+    <div class="sum-item" id="tileCount"><div class="lbl">자산 수</div><div class="val" id="sumCount">0</div></div>
   </div>
   <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.78rem;border-top:1px dashed var(--line);padding-top:10px">
     <span style="color:var(--sub)">투입원금</span>
@@ -174,6 +192,17 @@
 
 <button class="add-btn" id="btnAdd">+</button>
 <div id="toast">저장됨</div>
+
+<!-- 대시보드 총합 항목 클릭 시 상세 내역 모달 -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-box">
+    <div class="detail-head">
+      <h3 id="detailTitle">상세</h3>
+      <button class="detail-close" id="detailClose">✕ 닫기</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -444,6 +473,106 @@ function holdingCardHTML(h){
   </div>`;
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ================= 대시보드 총합 항목 상세보기 ================= */
+// 각 요약 카드(sum-item)를 누르면 그 합계를 구성하는 개별 자산 목록을 모달로 보여줌
+const DETAIL_META = {
+  deposit:      { title:'예금 총합',      filter:h=>h.category==='deposit' },
+  installment:  { title:'적금 총합',      filter:h=>h.category==='installment' },
+  real_estate:  { title:'부동산 총합',    filter:h=>h.category==='real_estate' },
+  other:        { title:'기타 총합',      filter:h=>h.category==='other' },
+  maturity:     { title:'예상 만기 총합', filter:h=>isSavingCat(h.category) },
+};
+// 예금/적금은 가입일·이율·과세구분을, 부동산/기타는 손익을 부가 정보로 보여줌
+// showMaturity=true면 값 칸에 현재잔액 대신 만기 예상 금액(세후 이자 포함)을 보여줌
+function detailRowHTML(h, showMaturity){
+  const cat = CATEGORIES[h.category];
+  const name = esc(h.name) || '(이름 없음)';
+  if(showMaturity && isSavingCat(h.category)){
+    const { net, gross } = computeInterest(h);
+    return `<div class="detail-row">
+      <div class="detail-row-main"><span>${name}</span><span>${fmt(h.maturityAmount)}</span></div>
+      <div class="detail-row-sub">${cat} · 원금 ${fmt(principalOf(h))} · 이자 세후 ${fmt(net)} (세전 ${fmt(gross)})</div>
+    </div>`;
+  }
+  const v = valueOf(h);
+  let sub;
+  if(isSavingCat(h.category)){
+    const dateLbl = h.startDate ? h.startDate.replace(/-/g,'.') + ' 가입 · ' : '';
+    sub = `${dateLbl}${TAX_TYPES[h.taxType]} · 이율 ${h.interestRate}%`;
+  }else{
+    const pl = v - costOf(h);
+    sub = `${pl>=0?'+':''}${fmt(pl)} 손익`;
+  }
+  return `<div class="detail-row">
+    <div class="detail-row-main"><span>${name}</span><span>${fmt(v)}</span></div>
+    <div class="detail-row-sub">${cat} · ${sub}</div>
+  </div>`;
+}
+// 카테고리별로 묶어서 전체 자산을 보여줌 ("총 평가금액"/"자산 수" 카드용)
+function openAllDetail(title){
+  const total = holdings.reduce((s,h)=>s+valueOf(h),0);
+  let html = `<div class="detail-total">합계 <b>${fmt(total)}</b> · ${holdings.length}개</div>`;
+  CATEGORY_ORDER.forEach(cat=>{
+    const items = holdings.filter(h=>h.category===cat);
+    if(!items.length) return;
+    const subtotal = items.reduce((s,h)=>s+valueOf(h),0);
+    html += `<div class="detail-cat">${CATEGORIES[cat]} <span style="font-weight:400;color:var(--sub)">${items.length}개 · ${fmt(subtotal)}</span></div>`;
+    html += items.map(h=>detailRowHTML(h,false)).join('');
+  });
+  if(!holdings.length) html = '<div class="empty">등록된 자산이 없습니다.</div>';
+  showDetailModal(title, html);
+}
+// "수익률" 카드: 전체 평가금액/원금/손익과, 분류별 손익을 함께 보여줌
+function openRateDetail(){
+  const total = holdings.reduce((s,h)=>s+valueOf(h),0);
+  const cost = holdings.reduce((s,h)=>s+costOf(h),0);
+  const pl = total - cost, rate = cost>0 ? pl/cost*100 : 0;
+  let html = `<div class="detail-total">평가금액 ${fmt(total)} − 원금 ${fmt(cost)} = <b class="${pl>=0?'pos':pl<0?'neg':''}">${pl>=0?'+':''}${fmt(pl)}</b> (${rate>=0?'+':''}${pct(rate)})</div>`;
+  CATEGORY_ORDER.forEach(cat=>{
+    const items = holdings.filter(h=>h.category===cat);
+    if(!items.length) return;
+    const v = items.reduce((s,h)=>s+valueOf(h),0);
+    const c = items.reduce((s,h)=>s+costOf(h),0);
+    const p = v - c, r = c>0 ? p/c*100 : 0;
+    html += `<div class="detail-cat">${CATEGORIES[cat]} <span style="font-weight:400" class="${p>=0?'pos':p<0?'neg':''}">${p>=0?'+':''}${fmt(p)} (${r>=0?'+':''}${pct(r)})</span></div>`;
+  });
+  if(!holdings.length) html += '<div class="empty">등록된 자산이 없습니다.</div>';
+  showDetailModal('수익률 상세', html);
+}
+function openDetail(key){
+  if(key==='rate') return openRateDetail();
+  if(key==='value') return openAllDetail('총 평가금액 상세');
+  if(key==='count') return openAllDetail(`자산 수 (${holdings.length}개)`);
+  const meta = DETAIL_META[key];
+  const items = holdings.filter(meta.filter);
+  let html;
+  if(!items.length){
+    html = '<div class="empty">해당하는 자산이 없습니다.</div>';
+  }else{
+    const total = items.reduce((s,h)=> s + (key==='maturity' ? (h.maturityAmount||0) : valueOf(h)), 0);
+    html = `<div class="detail-total">합계 <b>${fmt(total)}</b> · ${items.length}개</div>` +
+      items.map(h=>detailRowHTML(h, key==='maturity')).join('');
+  }
+  showDetailModal(meta.title, html);
+}
+function showDetailModal(title, bodyHtml){
+  document.getElementById('detailTitle').textContent = title;
+  document.getElementById('detailBody').innerHTML = bodyHtml;
+  document.getElementById('detailOverlay').style.display = 'flex';
+}
+function hideDetailModal(){ document.getElementById('detailOverlay').style.display = 'none'; }
+document.getElementById('detailClose').addEventListener('click', hideDetailModal);
+document.getElementById('detailOverlay').addEventListener('click', e=>{ if(e.target.id==='detailOverlay') hideDetailModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') hideDetailModal(); });
+document.getElementById('tileValue').addEventListener('click', ()=>openDetail('value'));
+document.getElementById('tileDeposit').addEventListener('click', ()=>openDetail('deposit'));
+document.getElementById('tileInstallment').addEventListener('click', ()=>openDetail('installment'));
+document.getElementById('tileRealEstate').addEventListener('click', ()=>openDetail('real_estate'));
+document.getElementById('tileOther').addEventListener('click', ()=>openDetail('other'));
+document.getElementById('tileMaturity').addEventListener('click', ()=>openDetail('maturity'));
+document.getElementById('tileRate').addEventListener('click', ()=>openDetail('rate'));
+document.getElementById('tileCount').addEventListener('click', ()=>openDetail('count'));
 
 /* ================= 입력 이벤트 (위임 방식) ================= */
 document.addEventListener('input', e=>{
